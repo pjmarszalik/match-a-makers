@@ -56,6 +56,8 @@
     var onStart = opts.onStart || function () {};
     var onGameOver = opts.onGameOver || function () {};
     var canRestart = opts.canRestart || function () { return true; };
+    // wygląd kubka (0 = podstawowy). Tylko wygląd: hitbox, rozmiar i prędkość się nie zmieniają.
+    var skinTier = opts.skin || function () { return 0; };
 
     function resize() {
       var r = canvas.getBoundingClientRect();
@@ -347,8 +349,90 @@
       ctx.closePath();
     }
 
+    /* ---------- skórki kubka (rekord 11-20, 21-30, ...) ---------- */
+    // za kubkiem, bez obrotu: smugi pędu (od poziomu 2) i cień-powidok (od poziomu 4)
+    function drawSkinBehind(tier, col) {
+      if (tier < 2) return;
+      ctx.save();
+      ctx.translate(player.x, player.y);
+      if (tier >= 4) {
+        ctx.save();
+        ctx.translate(-16, -player.vy * 0.02);
+        ctx.rotate(player.angle);
+        ctx.scale(1.35, 1.35);
+        ctx.globalAlpha = 0.18;
+        ctx.fillStyle = col;
+        cupPath();
+        ctx.fill();
+        ctx.restore();
+      }
+      var n = tier >= 3 ? 4 : 3, wob = Math.sin(time * 18);
+      ctx.strokeStyle = tier >= 5 ? col : "rgba(255,255,255,0.85)";
+      ctx.lineCap = "round";
+      for (var i = 0; i < n; i++) {
+        var y = -18 + i * (36 / (n - 1));
+        var len = 16 + ((i * 7 + Math.floor(time * 12)) % 3) * 6 + tier * 2;
+        ctx.globalAlpha = 0.55 - i * 0.05;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(-34 - wob * 2, y);
+        ctx.lineTo(-34 - len, y);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+    // na kubku (po obrysie): paski, kask-wieczko, płetwa na słomce, skrzydełka
+    function drawSkinOn(tier, col) {
+      if (tier < 1) return;
+      // paski wyścigowe na opasce (od 1), podwójne od 3
+      ctx.save();
+      cupPath();
+      ctx.clip();
+      ctx.fillStyle = "rgba(255,255,255,0.9)";
+      var k = tier >= 3 ? 2 : 1;
+      for (var i = 0; i < k; i++) {
+        ctx.beginPath();
+        ctx.moveTo(-4 + i * 9, 4); ctx.lineTo(1 + i * 9, 4); ctx.lineTo(-3 + i * 9, 15); ctx.lineTo(-8 + i * 9, 15);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+      if (tier >= 3) {
+        // wieczko-kask z daszkiem do tyłu
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.moveTo(-23, -27);
+        ctx.quadraticCurveTo(-2, -40, 22, -27);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = "rgba(255,255,255,0.5)";
+        ctx.fillRect(-6, -33, 10, 2.5);
+        // płetwa na słomce
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.moveTo(7.5, -34); ctx.lineTo(-1, -30); ctx.lineTo(6.6, -27);
+        ctx.closePath();
+        ctx.fill();
+      }
+      if (tier >= 5) {
+        // skrzydełka po bokach
+        ctx.fillStyle = col;
+        [-1, 1].forEach(function (sd) {
+          ctx.beginPath();
+          ctx.moveTo(sd * 16, -6);
+          ctx.lineTo(sd * 27, -14 + Math.sin(time * 20) * 2);
+          ctx.lineTo(sd * 25, -4);
+          ctx.lineTo(sd * 15, 2);
+          ctx.closePath();
+          ctx.fill();
+        });
+      }
+    }
+
     function drawCup() {
       var col = cupColor();
+      var tier = Math.max(0, Math.floor(+skinTier() || 0));
+      drawSkinBehind(tier, col);
       ctx.save();
       ctx.translate(player.x, player.y);
       ctx.rotate(player.angle);
@@ -400,6 +484,7 @@
       ctx.beginPath();
       if (ctx.roundRect) ctx.roundRect(-22, -28, 44, 4, 2); else ctx.rect(-22, -28, 44, 4);
       ctx.fill();
+      drawSkinOn(tier, col);
 
       ctx.restore();
     }

@@ -765,6 +765,8 @@ a.chip:hover { border-color: var(--matcha); color: var(--ink); }
   color: var(--ink);
 }
 .nick-row input:focus { outline: none; border-color: var(--matcha); }
+.nick-row input.pin-in { flex: 0 0 4.6em; padding: 10px 8px; text-align: center; letter-spacing: 0.25em; }
+@media (max-width: 380px) { .nick-row .btn { padding: 10px 14px; } }
 .nick-row .btn { padding: 10px 20px; }
 .nick-msg { margin: 0; min-height: 1.2em; font-size: 0.9rem; color: var(--ink-soft); overflow-wrap: anywhere; }
 .nick-msg:empty { min-height: 0; margin-top: -10px; } /* nie display:none, bo czytnik ekranu musi widzieć to pole */
@@ -821,6 +823,41 @@ a.chip:hover { border-color: var(--matcha); color: var(--ink); }
 .board li.board-note { display: block; color: var(--ink-soft); text-align: center; }
 .board li.board-gap { display: block; background: none; border: 0; padding: 0; text-align: center; color: var(--ink-soft); line-height: 1; letter-spacing: 0.2em; }
 .board-more { margin-top: 12px; padding: 9px 18px; font-size: 0.95rem; }
+
+/* ranking v6: podium dla 1-3 i pasek wyniku w pozostałych wierszach */
+.board > li[style] { background: linear-gradient(90deg, rgba(207, 220, 168, 0.45) var(--w), var(--paper) var(--w)); }
+.board > li.me[style] { background: linear-gradient(90deg, var(--matcha-light) var(--w), var(--foam) var(--w)); }
+.board li.podium-row { display: block; background: none; border: 0; padding: 0 0 4px; }
+.board .podium {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 8px;
+}
+.board .podium li.pod {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  background: none; border: 0; padding: 0; min-width: 0; text-align: center;
+}
+.board .podium .p1 { order: 2; }
+.board .podium .p2 { order: 1; }
+.board .podium .p3 { order: 3; }
+.board .podium .medal {
+  width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
+  font-weight: 700; color: var(--ink); box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.12);
+}
+.board .podium .p1 .medal { width: 42px; height: 42px; font-size: 1.15rem; background: #f2d77e; }
+.board .podium .p2 .medal { background: #dfe2e6; }
+.board .podium .p3 .medal { background: #ebc7a2; }
+.board .podium .nm { max-width: 100%; font-weight: 600; margin-top: 4px; }
+.board .podium .you { margin: 0; }
+.board .podium .pts { font-size: 1.3rem; line-height: 1.1; }
+.board .podium .step {
+  width: 100%; margin-top: 6px; border-radius: 10px 10px 4px 4px;
+  background: var(--foam); border: 1px solid var(--line); border-bottom-width: 3px;
+}
+.board .podium .p1 .step { height: 64px; background: var(--matcha-light); border-color: var(--matcha); }
+.board .podium .p2 .step { height: 44px; }
+.board .podium .p3 .step { height: 30px; }
+.board .podium .me .step { background: var(--matcha); border-color: var(--matcha-deep); }
+.board .podium .me .nm { color: var(--matcha-deep); }
 
 /* gra: komunikat w ramce (miejsce w rankingu, zapis wyniku), na pasku ziemi pod kubkiem */
 .frame-status {
@@ -1050,3 +1087,16 @@ a.chip:hover { border-color: var(--matcha); color: var(--ink); }
   paint-order: stroke fill;
   pointer-events: none;
 }
+
+/* Duel: gracze online (v6) */
+.duel-players { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; max-height: 260px; overflow-y: auto; }
+.duel-players li {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 6px 6px 6px 12px;
+}
+.duel-players li.note { display: block; color: var(--ink-soft); font-size: 0.92rem; padding: 10px 12px; }
+.duel-players .nm { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.duel-players .btn.small { flex: none; padding: 7px 14px; font-size: 0.92rem; }
+.duel-two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.duel-two .btn { padding: 9px 8px; font-size: 0.95rem; line-height: 1.2; }
+#card-home { gap: 6px; padding-top: 12px; padding-bottom: 12px; }

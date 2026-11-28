@@ -38,7 +38,10 @@
         <input class="duel-input" id="duel-nick" type="text" maxlength="20" data-i18n-ph="duel.namePh" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go">
         <button class="btn green" type="button" id="btn-quick" data-i18n="duel.quick"></button>
         <p class="duel-hint" data-i18n="duel.quickHint"></p>
-        <button class="btn ghost" type="button" id="btn-friend" data-i18n="duel.friend"></button>
+        <div class="duel-two">
+          <button class="btn ghost" type="button" id="btn-players" data-i18n="duel.players"></button>
+          <button class="btn ghost" type="button" id="btn-friend" data-i18n="duel.friend"></button>
+        </div>
         <form class="duel-code-row" id="code-form" autocomplete="off" novalidate>
           <label class="duel-code-label" for="code-in" data-i18n="duel.haveCode"></label>
           <input class="duel-input code" id="code-in" type="text" maxlength="4" data-i18n-ph="duel.codePh" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go">
@@ -52,6 +55,23 @@
         <h2 class="nick-title duel-waiting-title"><span id="wait-title"></span><span class="dots" aria-hidden="true"></span></h2>
         <p class="nick-text" id="wait-text"></p>
         <button class="link-btn" type="button" id="btn-cancel-wait" data-i18n="game.cancel"></button>
+      </div>
+
+      <!-- gracze online: lista osób, które teraz szukają duela, z przyciskiem Zaproś -->
+      <div class="nick-card duel-card hidden" id="card-players">
+        <h2 class="nick-title" data-i18n="duel.playersTitle"></h2>
+        <p class="nick-text" id="players-me"></p>
+        <ul class="duel-players" id="players-list" aria-live="polite"></ul>
+        <p class="nick-msg" id="players-msg" aria-live="polite"></p>
+        <button class="link-btn" type="button" id="btn-players-back" data-i18n="duel.back"></button>
+      </div>
+
+      <!-- ktoś zaprasza na duel -->
+      <div class="nick-card duel-card hidden" id="card-invite" role="alertdialog" aria-labelledby="invite-title">
+        <h2 class="nick-title" id="invite-title"></h2>
+        <p class="nick-text" data-i18n="duel.inviteText"></p>
+        <button class="btn green" type="button" id="btn-accept" data-i18n="duel.accept"></button>
+        <button class="link-btn" type="button" id="btn-decline" data-i18n="duel.decline"></button>
       </div>
 
       <!-- duel ze znajomym: kod QR do pokazania -->

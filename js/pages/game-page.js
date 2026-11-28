@@ -19,6 +19,7 @@ document.addEventListener("DOMContentLoaded", function () {
   var panelTitle = document.getElementById("nick-title");
   var panelText = document.getElementById("nick-text");
   var input = document.getElementById("nick");
+  var pinIn = document.getElementById("pin");
   var playBtn = document.getElementById("play-btn");
   var nickMsg = document.getElementById("nick-msg");
   var cancelBtn = document.getElementById("nick-cancel");
@@ -62,11 +63,24 @@ document.addEventListener("DOMContentLoaded", function () {
   var rejected = Object.create(null); // nicki, których wyniku arkusz nie przyjął, i powód
 
   var nick = boardOn ? B.cleanName(MM.load(P + "nick", "")) : "";
+  var PIN_RE = /^[0-9]{3}$/;
+  var myPin = boardOn ? String(MM.load(P + "pin", "") || "") : ""; // PIN nicku (wspólny dla obu gier)
+  if (!PIN_RE.test(myPin)) myPin = "";
+  var pinBusy = false;       // trwa sprawdzanie PIN-u
   function myKey() { return B.key(nick); }
   function bestKey(n) { return P + "flap-best:" + B.key(n); }
   function localBest(n) { return +MM.load(bestKey(n), 0) || 0; }
   // rekord pokazywany w grze: z rankingiem osobno dla każdego nicku (wspólny laptop przy stoisku)
   var engineBest = boardOn ? (nick ? localBest(nick) : 0) : (+MM.load("mm-flap-best", 0) || 0);
+
+  /* rekord nicku: większy z zapisanego w tej przeglądarce i z rankingu */
+  function personalBest() {
+    if (!boardOn) return engineBest;
+    if (!nick) return 0;
+    var i = indexOf(nick);
+    return Math.max(engineBest, i >= 0 ? board[i].score : 0);
+  }
+  function skinFor(b) { return Math.min(5, Math.max(0, Math.floor((b - 1) / 10))); }
 
   /* ---------- wyniki czekające na wysłanie (przetrwają odświeżenie strony) ---------- */
   var queue = (function () {
@@ -84,7 +98,7 @@ document.addEventListener("DOMContentLoaded", function () {
   function persist() { MM.save(P + "unsent", JSON.stringify(queue)); }
   function enqueue(name, score, duration) {
     var k = B.key(name);
-    if (!queue[k] || queue[k].score < score) queue[k] = { name: name, score: score, duration: duration };
+    if (!queue[k] || queue[k].score < score) queue[k] = { name: name, score: score, duration: duration, pin: myPin };
     persist();
   }
   function drop(k, score) {
@@ -119,7 +133,7 @@ document.addEventListener("DOMContentLoaded", function () {
   function statusNow() {
     var k = myKey();
     if (queue[k]) return trying ? { key: "game.saving" } : { key: "game.saveLater", cls: "bad" };
-    if (rejected[k]) return { key: rejected[k] === "banned" ? "game.nickBanned" : "game.saveRejected", cls: "bad" };
+    if (rejected[k]) return { key: rejected[k] === "banned" ? "game.nickBanned" : rejected[k] === "pin" ? "game.pinRejected" : "game.saveRejected", cls: "bad" };
     if (board === null) return { key: boardError ? "game.boardOff" : "game.loading" };
     var i = indexOf(nick);
     if (i < 0) return { key: "game.unranked" };
@@ -161,12 +175,26 @@ document.addEventListener("DOMContentLoaded", function () {
     if (!board.length) { setHTML(list, noteRow("game.boardEmpty")); return; }
     var me = indexOf(nick);
     var compact = !showAll && more;
-    var html = "", prev = -1;
-    for (var i = 0; i < board.length; i++) {
+    var html = "", prev = -1, best = Math.max(1, board[0].score);
+    // podium: trzy pierwsze miejsca (na ekranie w kolejności 2-1-3, czytnik ekranu czyta 1-2-3)
+    var pod = Math.min(3, board.length);
+    html += '<li class="podium-row"><ol class="podium">';
+    for (var j = 0; j < pod; j++) {
+      var pe = board[j], pm = j === me;
+      html += '<li class="pod p' + (j + 1) + (pm ? " me" : "") + '">' +
+        '<span class="medal">' + (j + 1) + "</span>" +
+        '<span class="nm">' + MM.esc(pe.name) + "</span>" +
+        (pm ? '<span class="you">' + MM.esc(MM.t("game.you")) + "</span>" : "") +
+        '<span class="pts">' + MM.esc(pe.score) + "</span>" +
+        '<span class="step" aria-hidden="true"></span></li>';
+    }
+    html += "</ol></li>";
+    prev = pod - 1;
+    for (var i = pod; i < board.length; i++) {
       if (compact && i >= COMPACT && Math.abs(i - me) > 1) continue;
       if (i > prev + 1) html += '<li class="board-gap" aria-hidden="true">⋯</li>';
       var e = board[i], mine = i === me;
-      html += '<li class="' + (mine ? "me " : "") + (i < 3 ? "top" + (i + 1) : "") + '">' +
+      html += '<li class="' + (mine ? "me" : "") + '" style="--w:' + Math.round(100 * e.score / best) + '%">' +
         '<span class="rank">' + (i + 1) + "</span>" +
         '<span class="who"><span class="nm">' + MM.esc(e.name) + "</span>" +
         (mine ? '<span class="you">' + MM.esc(MM.t("game.you")) + "</span>" : "") + "</span>" +
@@ -222,7 +250,7 @@ document.addEventListener("DOMContentLoaded", function () {
     var keys = Object.keys(queue);
     if (!keys.length) return Promise.resolve();
     var k = keys[0], item = queue[k], no = ++reqNo;
-    return B.submit(item.name, item.score, item.duration).then(function (d) {
+    return B.submit(item.name, item.score, item.duration, item.pin || (k === myKey() ? myPin : "")).then(function (d) {
       applyBoard(d, no);
       lastSave[k] = { score: item.score, saved: !!d.saved };
       delete rejected[k];
@@ -307,6 +335,9 @@ document.addEventListener("DOMContentLoaded", function () {
     panelOpen = true;
     warned = "";
     input.value = nick;
+    // komputer (wspólny laptop przy stoisku): PIN zawsze od nowa; telefon: podpowiedziany
+    pinIn.value = fine ? "" : myPin;
+    pinBusy = false;
     playBtn.disabled = false;
     setI18n(playBtn, "game.play");
     setI18n(panelTitle, mode === "again" ? "game.whoNext" : "game.who");
@@ -371,10 +402,28 @@ document.addEventListener("DOMContentLoaded", function () {
   function choose() {
     var name = B.cleanName(input.value);
     if (!name) { setMsg("game.nickBad", null, "bad"); blurOnTouch(); return; }
+    var code = String(pinIn.value || "").trim();
+    if (!PIN_RE.test(code)) { setMsg("game.pinBad", null, "bad"); blurOnTouch(); try { pinIn.focus(); } catch (e) { /* nic */ } return; }
     var k = B.key(name), changed = k !== myKey(), i = indexOf(name);
-    if (changed && i >= 0) {
-      if (warned !== k) {
-        // ktoś już gra tym nickiem: ostrzeżenie, a przycisk zmienia się na „To ja”
+    var confirmed = warned === k && Date.now() - warnedAt >= 1000; // drugie naciśnięcie „To ja”
+    if (changed && i >= 0 && warned === k && !confirmed) return; // drugi klik z podwójnego kliknięcia
+    // ten sam nick i ten sam PIN co ostatnio: nie trzeba pytać arkusza
+    if (!changed && code === myPin) { commit(name, i, changed, code); return; }
+    var no = panelNo;
+    pinBusy = true;
+    playBtn.disabled = true;
+    setMsg("game.pinChecking");
+    // nick bez PIN-u, który już jest w rankingu: PIN ustawiamy dopiero po „To ja”
+    B.pin(name, code, !(changed && i >= 0) || confirmed).then(function (st) {
+      if (no !== panelNo) return;
+      pinBusy = false;
+      playBtn.disabled = false;
+      setMsg(null);
+      if (st === "bad") { setMsg("game.pinWrong", { name: "⁨" + name + "⁩" }, "bad"); pinIn.value = ""; blurOnTouch(); return; }
+      if (st === "locked") { setMsg("game.pinLocked", null, "bad"); blurOnTouch(); return; }
+      i = indexOf(name);
+      if (st === "free" && changed && i >= 0 && !confirmed) {
+        // ktoś już gra tym nickiem, a nick nie ma PIN-u: ostrzeżenie, a przycisk zmienia się na „To ja”
         warned = k;
         warnedAt = Date.now();
         setMsg("game.nickTaken", { name: "⁨" + board[i].name + "⁩", n: board[i].score }, "warn");
@@ -382,8 +431,14 @@ document.addEventListener("DOMContentLoaded", function () {
         blurOnTouch();
         return;
       }
-      if (Date.now() - warnedAt < 1000) return; // drugi klik z podwójnego kliknięcia to jeszcze nie „to ja”
-    }
+      // "ok", "new" albo "off" (bez internetu: PIN sprawdzi zapis wyniku)
+      commit(name, i, changed, code);
+    });
+  }
+
+  function commit(name, i, changed, code) {
+    myPin = code;
+    MM.save(P + "pin", code);
     if (i >= 0) name = board[i].name; // zostaje pisownia z rankingu (Bartek, nie bartek)
     nick = name;
     MM.save(P + "nick", name);
@@ -396,7 +451,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
   panel.addEventListener("submit", function (e) {
     e.preventDefault();
-    if (playBtn.disabled) return;
+    if (playBtn.disabled || pinBusy) return;
     var nm = B.cleanName(input.value);
     if (board === null && nm && B.key(nm) !== myKey()) {
       // nowy nick, a ranking jeszcze się nie wczytał: chwilę poczekaj, żeby sprawdzić, czy nick jest wolny
@@ -415,6 +470,11 @@ document.addEventListener("DOMContentLoaded", function () {
     choose();
   });
 
+  pinIn.addEventListener("input", function () {
+    var v = pinIn.value.replace(/[^0-9]/g, "").slice(0, 3);
+    if (v !== pinIn.value) pinIn.value = v;
+    if (msg && !playBtn.disabled) setMsg(null);
+  });
   input.addEventListener("input", function () {
     if (warned) { warned = ""; setI18n(playBtn, "game.play"); }
     if (msg && !playBtn.disabled) setMsg(null);
@@ -461,6 +521,8 @@ document.addEventListener("DOMContentLoaded", function () {
     colors: MM.cups().map(function (c) { return c.color; }),
     text: function (k) { return MM.t(k); },
     loadBest: function () { return engineBest; },
+    // skórka kubka wynika z rekordu: 0-10 podstawowa, 11-20 poziom 1, 21-30 poziom 2 ... (najwyżej 5)
+    skin: function () { return skinFor(personalBest()); },
     saveBest: function (v) {
       engineBest = v;
       if (!boardOn) MM.save("mm-flap-best", String(v));

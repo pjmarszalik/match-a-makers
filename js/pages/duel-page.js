@@ -6,7 +6,10 @@
    Jak się spotkać:
    - Szybki duel: łączy dwie osoby, które kliknęły go mniej więcej w tym samym
      czasie (np. po zeskanowaniu tego samego kodu QR przy stoisku),
-   - Duel ze znajomą osobą: strona pokazuje kod QR i 4-znakowy kod do wpisania.
+   - Duel ze znajomą osobą: strona pokazuje kod QR i 4-znakowy kod do wpisania,
+   - Gracze online: lista osób, które teraz mają otwartą tę listę (np. przy stoisku
+     albo w domu), z przyciskiem Zaproś. Zaproszona osoba widzi okienko Przyjmij /
+     Nie teraz. Dane: players/{id} {n, t} i invites/{id} {r, n, f, t} w tej samej bazie.
 
    Dane lecą przez Firebase Realtime Database (ustawienia: duel w js/config.js,
    reguły bezpieczeństwa: Firebase → Realtime Database → Rules, treść w pliku
@@ -41,7 +44,12 @@ document.addEventListener("DOMContentLoaded", function () {
   var nickIn = $("duel-nick"), joinNick = $("join-nick"), codeIn = $("code-in");
   var homeMsg = $("home-msg"), joinMsg = $("join-msg"), hostMsg = $("host-msg");
   var btnReady = $("btn-ready"), btnRematch = $("btn-rematch"), btnJoin = $("btn-join");
-  var CARDS = ["home", "wait", "host", "join", "lobby", "result", "msg", "off"];
+  var CARDS = ["home", "wait", "players", "invite", "host", "join", "lobby", "result", "msg", "off"];
+  var ID_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+  var PRESENCE_MS = 20000;      // co ile osoba na liście potwierdza, że dalej jest
+  var PRESENCE_FRESH_MS = 60000; // wpis starszy niż to = ktoś zamknął stronę bez pożegnania
+  var INVITE_MS = 40000;        // tyle czekamy na odpowiedź na zaproszenie
+  var myId = (function () { var s = ""; for (var i = 0; i < 10; i++) s += ID_CHARS[Math.floor(Math.random() * ID_CHARS.length)]; return s; })();
 
   var colors = MM.cups().map(function (c) { return c.color; });
   if (!colors.length) colors = ["#e2654a", "#e8a13a", "#3f8fd6", "#8b62c2", "#de5f97", "#38557f"];
@@ -169,6 +177,7 @@ document.addEventListener("DOMContentLoaded", function () {
   /* zamyka bieżący duel: wyłącza nasłuch i liczniki, usuwa po sobie dane */
   function cleanup() {
     flow++;
+    stopPresence();
     var d = D;
     D = null;
     countEl.classList.add("hidden");
@@ -179,6 +188,7 @@ document.addEventListener("DOMContentLoaded", function () {
     if (!d) return;
     d.timers.forEach(function (t) { clearTimeout(t); clearInterval(t); });
     if (d.cb) d.ref.off("value", d.cb);
+    dropInvite(d);
     if (d.role === "h") {
       d.ref.onDisconnect().cancel();
       d.ref.remove().catch(function () {});
@@ -341,6 +351,146 @@ document.addEventListener("DOMContentLoaded", function () {
     }).catch(function () {});
   }
 
+  /* ---------- gracze online ---------- */
+  var PR = null; // {my, ref, invRef, listCb, invCb, timer, list, invite} gdy jesteśmy na liście
+  function stopPresence() {
+    var p = PR;
+    PR = null;
+    if (!p) return;
+    clearInterval(p.timer);
+    if (p.listCb) db.ref("players").off("value", p.listCb);
+    if (p.invCb) p.invRef.off("value", p.invCb);
+    p.ref.onDisconnect().cancel();
+    p.ref.remove().catch(function () {});
+    p.invRef.onDisconnect().cancel();
+  }
+
+  function openPlayers(note) {
+    var name = takeName(nickIn, homeMsg);
+    if (!name) return;
+    cleanup();
+    var my = flow;
+    setMsg($("players-msg"), note || "", note ? "bad" : "");
+    $("players-me").textContent = fmt("duel.playersMe", { name: name });
+    $("players-list").innerHTML = '<li class="note">' + MM.esc(MM.t("duel.checking")) + "…</li>";
+    show("players");
+    try { connect(); } catch (e) { end("error"); return; }
+    watchdog(my);
+    var p = PR = { my: my, name: name, ref: db.ref("players/" + myId), invRef: db.ref("invites/" + myId), list: {}, invite: null };
+    function beat() { p.ref.set({ n: name, t: { ".sv": "timestamp" } }).catch(function () {}); }
+    p.ref.onDisconnect().remove();
+    p.invRef.onDisconnect().remove();
+    beat();
+    p.timer = setInterval(function () { beat(); renderPlayers(); }, PRESENCE_MS);
+    p.listCb = db.ref("players").on("value", function (snap) {
+      if (PR !== p) return;
+      p.list = snap.val() || {};
+      renderPlayers();
+    }, function () {});
+    p.invCb = p.invRef.on("value", function (snap) {
+      if (PR !== p) return;
+      var v = snap.val();
+      var fresh = v && CODE_RE.test(String(v.r)) && typeof v.n === "string" && serverNow() - (+v.t || 0) < INVITE_MS;
+      p.invite = fresh ? v : null;
+      if (p.invite) {
+        $("invite-title").textContent = fmt("duel.inviteFrom", { name: v.n });
+        show("invite");
+        if (navigator.vibrate) { try { navigator.vibrate([60, 60, 60]); } catch (e) { /* nic */ } }
+      } else if (!$("card-invite").classList.contains("hidden")) show("players");
+    }, function () {});
+  }
+
+  function renderPlayers() {
+    var p = PR;
+    if (!p) return;
+    var now = serverNow(), rows = [];
+    Object.keys(p.list).forEach(function (id) {
+      var v = p.list[id];
+      if (id === myId || !v || typeof v.n !== "string") return;
+      if (now - (+v.t || 0) > PRESENCE_FRESH_MS) return;
+      rows.push({ id: id, n: v.n, t: +v.t });
+    });
+    rows.sort(function (a, b) { return b.t - a.t; });
+    rows = rows.slice(0, 30);
+    var ul = $("players-list");
+    if (!rows.length) { ul.innerHTML = '<li class="note">' + MM.esc(MM.t("duel.playersEmpty")) + "</li>"; return; }
+    ul.innerHTML = rows.map(function (r) {
+      return '<li><span class="nm">' + MM.esc(r.n) + '</span><button class="btn small" type="button" data-id="' + r.id +
+        '" data-name="' + MM.esc(r.n) + '">' + MM.esc(MM.t("duel.invite")) + "</button></li>";
+    }).join("");
+  }
+
+  /* zaproszenie: zakładamy zwykły pokój (jak przy kodzie QR) i podajemy jego kod tej osobie */
+  function invitePlayer(id, oppName) {
+    var name = PR ? PR.name : takeName(nickIn, homeMsg);
+    if (!name || !/^[A-Za-z0-9]{10}$/.test(id)) return;
+    cleanup();
+    var my = flow;
+    showWait("duel.connecting", null);
+    $("wait-title").textContent = fmt("duel.inviting", { name: oppName });
+    $("wait-text").textContent = fmt("duel.invitingText", { name: oppName });
+    $("wait-text").classList.remove("hidden");
+    try { connect(); } catch (e) { end("error"); return; }
+    watchdog(my);
+    createRoom(name, false).then(function (code) {
+      if (my !== flow) { db.ref("rooms/" + code).remove(); return; }
+      var d = D = newDuel(code, "h", false, name);
+      d.invite = { id: id, name: oppName, ref: db.ref("invites/" + id), cb: null, sent: false };
+      watchRoom(d);
+      return d.invite.ref.transaction(function (cur) {
+        if (cur && cur.f !== myId && serverNow() - (+cur.t || 0) < INVITE_MS) return; // ma już inne zaproszenie
+        return { r: code, n: name, f: myId, t: serverNow() };
+      }).then(function (res) {
+        if (D !== d) return;
+        if (!res.committed) { backToPlayers(fmt("duel.busy", { name: oppName })); return; }
+        d.invite.sent = true;
+        d.invite.ref.onDisconnect().remove();
+        d.invite.cb = d.invite.ref.on("value", function (snap) {
+          var v = snap.val();
+          // zaproszenie zniknęło, a nikt nie wszedł do pokoju = „Nie teraz”
+          if (D === d && !d.matched && (!v || v.r !== code)) {
+            later(d, function () { if (D === d && !d.matched) backToPlayers(fmt("duel.declined", { name: oppName })); }, 1500);
+          }
+        }, function () {});
+        later(d, function () { if (D === d && !d.matched) backToPlayers(fmt("duel.declined", { name: oppName })); }, INVITE_MS);
+      });
+    }).catch(function () { if (my === flow) end("error"); });
+  }
+
+  /* zaproszenie już niepotrzebne (przyjęte, odrzucone albo duel się skończył) */
+  function dropInvite(d) {
+    var inv = d.invite;
+    if (!inv) return;
+    d.invite = null;
+    if (inv.cb) inv.ref.off("value", inv.cb);
+    if (!inv.sent) return;
+    inv.ref.onDisconnect().cancel();
+    var code = d.code;
+    inv.ref.transaction(function (cur) {
+      if (cur === null) return null;
+      return cur.r === code ? null : undefined; // cudzego zaproszenia nie ruszamy
+    }).catch(function () {});
+  }
+
+  function backToPlayers(note) {
+    nickIn.value = (D && D.myName) || savedName();
+    openPlayers(note);
+  }
+
+  function acceptInvite() {
+    var p = PR;
+    if (!p || !p.invite) return;
+    var code = p.invite.r; // zaproszenie usuwa osoba zapraszająca, gdy już jesteśmy w pokoju
+    doJoin(code, nickIn, homeMsg);
+  }
+  function declineInvite() {
+    var p = PR;
+    if (!p) return;
+    p.invite = null;
+    p.invRef.remove().catch(function () {});
+    show("players");
+  }
+
   /* ---------- duel ze znajomą osobą ---------- */
   function startFriend() {
     var name = takeName(nickIn, homeMsg);
@@ -449,6 +599,7 @@ document.addEventListener("DOMContentLoaded", function () {
     if (!d.matched) {
       d.matched = true;
       if (d.role === "h" && d.quick) leaveLobby(d.code);
+      dropInvite(d);
       if (navigator.vibrate) { try { navigator.vibrate(80); } catch (e) { /* nic */ } }
       cleanUrl();
       show("lobby");
@@ -655,6 +806,14 @@ document.addEventListener("DOMContentLoaded", function () {
   /* ---------- zdarzenia ---------- */
   $("btn-quick").addEventListener("click", function () { startQuick(0); });
   $("btn-friend").addEventListener("click", startFriend);
+  $("btn-players").addEventListener("click", function () { openPlayers(); });
+  $("btn-players-back").addEventListener("click", function () { goHome(); });
+  $("players-list").addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("button[data-id]");
+    if (b) invitePlayer(b.getAttribute("data-id"), b.getAttribute("data-name"));
+  });
+  $("btn-accept").addEventListener("click", acceptInvite);
+  $("btn-decline").addEventListener("click", declineInvite);
   nickIn.addEventListener("keydown", function (e) {
     if (e.key === "Enter") { e.preventDefault(); startQuick(0); }
   });
@@ -664,7 +823,9 @@ document.addEventListener("DOMContentLoaded", function () {
     if (!CODE_RE.test(code)) { setMsg(homeMsg, MM.t("duel.codeBad"), "bad"); codeIn.focus(); return; }
     doJoin(code, nickIn, homeMsg);
   });
-  $("btn-cancel-wait").addEventListener("click", function () { goHome(); });
+  $("btn-cancel-wait").addEventListener("click", function () {
+    if (D && D.invite) backToPlayers(); else goHome();
+  });
   $("btn-cancel-host").addEventListener("click", function () { goHome(); });
   $("btn-share").addEventListener("click", share);
   $("card-join").addEventListener("submit", function (e) {

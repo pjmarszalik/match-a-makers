@@ -42,7 +42,7 @@
      (zły nick, zły wynik, za szybko, nick ukryty w arkuszu) */
   function fail(code) {
     var e = new Error(code || "error");
-    e.permanent = /^(name|score|too fast|bad request|banned)$/.test(code || "");
+    e.permanent = /^(name|score|too fast|bad request|banned|pin)$/.test(code || "");
     return e;
   }
 
@@ -73,15 +73,28 @@
   /* zapis wyniku, odpowiedź jak w load() plus saved: czy to nowy rekord nicku.
      Bez nagłówka Content-Type, żeby przeglądarka nie robiła zapytania wstępnego
      (CORS), którego Apps Script nie obsługuje. */
-  function submit(name, score, duration) {
+  function submit(name, score, duration, pin) {
     if (!enabled()) return Promise.reject(new Error("off"));
-    if (demo) return Demo.post(name, score, duration);
+    if (demo) return Demo.post(name, score, duration, pin);
     // nigdy nie wysyłaj, dopóki nie wiadomo, że skrypt zna game=ninja (inaczej wynik trafiłby do Flappy)
     var ready = verified ? Promise.resolve() : load();
     return ready.then(function () {
-      var body = JSON.stringify({ game: GAME, name: name, score: score, duration: duration });
+      var body = JSON.stringify({ game: GAME, name: name, score: score, duration: duration, pin: pin || "" });
       return withTimeout(fetch(url(), { method: "POST", body: body }).then(readJson), 20000).then(check);
     });
+  }
+
+  /* PIN nicku (3 cyfry, wspólny dla obu gier, trzymany w zakładce "Gracze" arkusza).
+     claim = jeśli nick nie ma jeszcze PIN-u, ustaw ten.
+     Odpowiedź: "ok" | "new" (PIN ustawiony) | "free" (nick bez PIN-u) | "bad" | "locked"
+     albo "off" (brak internetu albo stary skrypt bez PIN-ów: wtedy sprawdzi to dopiero zapis wyniku). */
+  function pin(name, code, claim) {
+    if (!enabled()) return Promise.resolve("off");
+    if (demo) return Demo.pin(name, code, claim);
+    var body = JSON.stringify({ action: "pin", name: name, pin: code, claim: !!claim });
+    return withTimeout(fetch(url(), { method: "POST", body: body }).then(readJson), 10000).then(function (d) {
+      return d && d.ok && /^(ok|new|free|bad|locked)$/.test(d.pin) ? d.pin : "off";
+    }, function () { return "off"; });
   }
 
   /* te same zasady co w arkuszu: litery z każdego alfabetu, cyfry, spacja, kropka, _ i -,
@@ -121,13 +134,32 @@
       for (var k in extra) d[k] = extra[k];
       return d;
     }
+    /* PIN-y demo: wspólne dla obu gier (jak zakładka Gracze); Ania ma PIN 123 do testów */
+    var PINS = "mm-demo-pins";
+    function pins() {
+      var m = null;
+      try { m = JSON.parse(localStorage.getItem(PINS)); } catch (e) { m = null; }
+      return m && typeof m === "object" ? m : { ania: "123" };
+    }
+    function pinState(name, code, claim) {
+      var m = pins(), k = key(cleanName(name)), given = /^[0-9]{3}$/.test(String(code || ""));
+      if (!m[k]) {
+        if (!given || !claim) return "free";
+        m[k] = String(code);
+        try { localStorage.setItem(PINS, JSON.stringify(m)); } catch (e) { /* nic */ }
+        return "new";
+      }
+      return m[k] === String(code) ? "ok" : "bad";
+    }
     function later(fn) {
       return new Promise(function (resolve) { setTimeout(resolve, 350); }).then(fn);
     }
     return {
       get: function () { return later(function () { return check(answer({})); }); },
-      post: function (name, score, duration) {
+      pin: function (name, code, claim) { return later(function () { return pinState(name, code, claim); }); },
+      post: function (name, score, duration, code) {
         return later(function () {
+          if (cleanName(name) && pinState(name, code, true) === "bad") throw fail("pin");
           var n = cleanName(name), s = Math.floor(Number(score)), sec = Number(duration) || 0;
           if (!n) throw fail("name");
           if (!isFinite(s) || s < 1 || s > MAX_SCORE) throw fail("score");
@@ -149,6 +181,7 @@
     load: load,
     top: top,
     submit: submit,
+    pin: pin,
     cleanName: cleanName,
     key: key,
     maxName: MAX_NAME,

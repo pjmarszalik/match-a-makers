@@ -33,6 +33,8 @@
         <div class="nick-row">
           <label class="sr-only" for="nick" data-i18n="game.nick"></label>
           <input id="nick" name="nick" type="text" maxlength="30" data-i18n-ph="game.nickPh" enterkeyhint="go" autocapitalize="words" autocorrect="off" spellcheck="false">
+          <label class="sr-only" for="pin" data-i18n="game.pin"></label>
+          <input class="pin-in" id="pin" name="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="3" data-i18n-ph="game.pinPh" autocomplete="off" enterkeyhint="go">
           <button class="btn green" type="submit" id="play-btn" data-i18n="game.play"></button>
         </div>
         <p class="nick-msg" id="nick-msg" aria-live="polite"></p>
