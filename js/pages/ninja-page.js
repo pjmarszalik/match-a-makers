@@ -123,7 +123,7 @@ document.addEventListener("DOMContentLoaded", function () {
   function statusNow() {
     var k = myKey();
     if (queue[k]) return trying ? { key: "game.saving" } : { key: "game.saveLater", cls: "bad" };
-    if (rejected[k]) return { key: rejected[k] === "banned" ? "game.nickBanned" : rejected[k] === "pin" ? "game.pinRejected" : "game.saveRejected", cls: "bad" };
+    if (rejected[k]) return { key: rejected[k] === "banned" ? "game.nickBanned" : rejected[k] === "pin" ? "game.pinRejected" : rejected[k] === "name" ? "game.nickRefused" : "game.saveRejected", cls: "bad" };
     if (board === null) return { key: boardError ? "game.boardOff" : "game.loading" };
     var i = indexOf(nick);
     if (i < 0) return { key: "game.unranked" };
@@ -364,7 +364,18 @@ document.addEventListener("DOMContentLoaded", function () {
 
   function blurOnTouch() { if (!fine) input.blur(); } // telefon: chowa klawiaturę, żeby było widać komunikat
 
+  var hashing = false;
   function choose() {
+    if (hashing) return;
+    // długi nick może być hasłem kulis: pierwsze sprawdzenie trwa chwilę, więc najpierw widać „Sprawdzam…”
+    if (window.MM_KULISY && MM_KULISY.slowCheck && MM_KULISY.slowCheck(input.value)) {
+      hashing = true; playBtn.disabled = true; setMsg("game.pinChecking");
+      setTimeout(function () { MM_KULISY.parse(input.value); hashing = false; playBtn.disabled = false; setMsg(null); choose(); }, 40);
+      return;
+    }
+    // hasło kulis (tryb organizatorów jest tylko we Flapie) nigdy nie trafia do rankingu Ninja
+    var kp = window.MM_KULISY ? MM_KULISY.parse(input.value) : null;
+    if (kp) { setMsg("kulisy.onlyFlap", null, "bad"); blurOnTouch(); return; }
     var name = B.cleanName(input.value);
     if (!name) { setMsg("game.nickBad", null, "bad"); blurOnTouch(); return; }
     var code = String(pinIn.value || "").trim();
@@ -384,6 +395,7 @@ document.addEventListener("DOMContentLoaded", function () {
       pinBusy = false;
       playBtn.disabled = false;
       setMsg(null);
+      if (st === "name") { setMsg("game.nickRefused", null, "bad"); blurOnTouch(); return; } // np. nick podobny do hasła kulis
       if (st === "bad") { setMsg("game.pinWrong", { name: "⁨" + name + "⁩" }, "bad"); pinIn.value = ""; blurOnTouch(); return; }
       if (st === "locked") { setMsg("game.pinLocked", null, "bad"); blurOnTouch(); return; }
       i = indexOf(name);

@@ -3,11 +3,24 @@
    Z rankingiem nick wpisuje się przed pierwszą grą, a każdy nowy rekord nicku zapisuje się sam.
    Na komputerze (np. laptop przy stoisku) gra pyta „Kto gra teraz?” po otwarciu strony,
    po 30 s bez gry i przy nowej rundzie po przerwie, żeby kolejna osoba nie grała na cudzy nick.
-   Samej gry (gra/flappy.js) ten plik nie zmienia. */
+   Samej gry (gra/flappy.js) ten plik nie zmienia.
+   KULISY (js/kulisy.js): po wpisaniu tajnego hasła w nicku strona przechodzi w tryb organizatorów:
+   osobny ranking, ciemniejszy wygląd, własny wybór skórki, kształtu, tła i koloru kubka,
+   bez PIN-u. „Opuść kulisy” wraca do zwykłej gry. */
 document.addEventListener("DOMContentLoaded", function () {
-  var B = window.MM_BOARD;
+  var KU = window.MM_KULISY || null;
+  var kul = KU && window.MM_BOARD ? KU.active() : null; // kulisy: {nick, key} albo null (zwykła gra)
+  var B = kul ? KU.board(kul.key) : window.MM_BOARD;
   var boardOn = !!(B && B.enabled());
+  if (!boardOn) kul = null; // bez rankingu nie ma też kulis
   var P = B && B.demo ? "mm-demo-" : "mm-"; // tryb ?demo=1 trzyma nick i wyniki osobno
+  var Q = kul ? P + "kulisy-" : P;          // rekordy i kolejka wyników z kulis są osobno
+  // teksty, które w kulisach są inne
+  var TX = kul
+    ? { board: "kulisy.board", count: "kulisy.boardCount", empty: "kulisy.boardEmpty", who: "kulisy.who", whoText: "kulisy.whoText",
+        whoNext: "kulisy.whoNext", whoNextText: "kulisy.whoNextText", record: "kulisy.recordShort", noRecord: "kulisy.noRecord", unranked: "kulisy.unranked" }
+    : { board: "game.board", count: "game.boardCount", empty: "game.boardEmpty", who: "game.who", whoText: "game.whoText",
+        whoNext: "game.whoNext", whoNextText: "game.whoNextText", record: "game.recordShort", noRecord: "game.noRecord", unranked: "game.unranked" };
 
   var wrapEl = document.getElementById("game-wrap");
   var frame = document.getElementById("game-frame");
@@ -20,6 +33,11 @@ document.addEventListener("DOMContentLoaded", function () {
   var panelText = document.getElementById("nick-text");
   var input = document.getElementById("nick");
   var pinIn = document.getElementById("pin");
+  var pinLabel = document.getElementById("pin-label");
+  var kulBar = document.getElementById("kulisy-bar");
+  var kulExit = document.getElementById("kulisy-exit");
+  var lookForm = document.getElementById("kulisy-look");
+  var boardTitle = document.getElementById("board-title");
   var playBtn = document.getElementById("play-btn");
   var nickMsg = document.getElementById("nick-msg");
   var cancelBtn = document.getElementById("nick-cancel");
@@ -62,13 +80,13 @@ document.addEventListener("DOMContentLoaded", function () {
   var lastSave = Object.create(null); // ostatni zapis każdego nicku: {score, saved}
   var rejected = Object.create(null); // nicki, których wyniku arkusz nie przyjął, i powód
 
-  var nick = boardOn ? B.cleanName(MM.load(P + "nick", "")) : "";
+  var nick = boardOn ? B.cleanName(kul ? kul.nick : MM.load(P + "nick", "")) : "";
   var PIN_RE = /^[0-9]{3}$/;
-  var myPin = boardOn ? String(MM.load(P + "pin", "") || "") : ""; // PIN nicku (wspólny dla obu gier)
+  var myPin = boardOn && !kul ? String(MM.load(P + "pin", "") || "") : ""; // PIN nicku (wspólny dla obu gier)
   if (!PIN_RE.test(myPin)) myPin = "";
   var pinBusy = false;       // trwa sprawdzanie PIN-u
   function myKey() { return B.key(nick); }
-  function bestKey(n) { return P + "flap-best:" + B.key(n); }
+  function bestKey(n) { return Q + "flap-best:" + B.key(n); }
   function localBest(n) { return +MM.load(bestKey(n), 0) || 0; }
   // rekord pokazywany w grze: z rankingiem osobno dla każdego nicku (wspólny laptop przy stoisku)
   var engineBest = boardOn ? (nick ? localBest(nick) : 0) : (+MM.load("mm-flap-best", 0) || 0);
@@ -85,7 +103,7 @@ document.addEventListener("DOMContentLoaded", function () {
   /* ---------- wyniki czekające na wysłanie (przetrwają odświeżenie strony) ---------- */
   var queue = (function () {
     var q = null, ok = Object.create(null);
-    try { q = JSON.parse(MM.load(P + "unsent", "{}")); } catch (e) { q = null; }
+    try { q = JSON.parse(MM.load(Q + "unsent", "{}")); } catch (e) { q = null; }
     if (q && typeof q === "object") {
       Object.keys(q).forEach(function (k) {
         var it = q[k];
@@ -95,7 +113,7 @@ document.addEventListener("DOMContentLoaded", function () {
     return ok;
   })();
   function queued() { return Object.keys(queue).length > 0; }
-  function persist() { MM.save(P + "unsent", JSON.stringify(queue)); }
+  function persist() { MM.save(Q + "unsent", JSON.stringify(queue)); }
   function enqueue(name, score, duration) {
     var k = B.key(name);
     if (!queue[k] || queue[k].score < score) queue[k] = { name: name, score: score, duration: duration, pin: myPin };
@@ -123,20 +141,22 @@ document.addEventListener("DOMContentLoaded", function () {
   function renderRecord() {
     show(bar, true);
     var t;
-    if (board === null) t = MM.t(boardError ? "game.boardOff" : "game.loading");
-    else if (!board.length) t = MM.t("game.noRecord");
-    else t = MM.tf("game.recordShort", { name: "⁨" + board[0].name + "⁩", n: board[0].score });
+    if (board === null) t = MM.t(boardError ? offKey() : "game.loading");
+    else if (!board.length) t = MM.t(TX.noRecord);
+    else t = MM.tf(TX.record, { name: "⁨" + board[0].name + "⁩", n: board[0].score });
     setHTML(bar, TROPHY + "<span>" + MM.esc(t) + "</span>");
   }
 
   /* komunikat o graczu: wynik ostatniego zapisu albo miejsce w rankingu (zawsze z aktualnego rankingu) */
+  var exitNote = null, exitNoteTimer = 0; // nieudane „Opuść kulisy” (np. bez internetu): widać to też w ramce gry na telefonie
   function statusNow() {
+    if (exitNote) return { key: exitNote, cls: "bad" };
     var k = myKey();
     if (queue[k]) return trying ? { key: "game.saving" } : { key: "game.saveLater", cls: "bad" };
-    if (rejected[k]) return { key: rejected[k] === "banned" ? "game.nickBanned" : rejected[k] === "pin" ? "game.pinRejected" : "game.saveRejected", cls: "bad" };
-    if (board === null) return { key: boardError ? "game.boardOff" : "game.loading" };
+    if (rejected[k]) return { key: rejected[k] === "banned" ? "game.nickBanned" : rejected[k] === "pin" ? "game.pinRejected" : rejected[k] === "key" ? "kulisy.keyBad" : rejected[k] === "name" ? "game.nickRefused" : "game.saveRejected", cls: "bad" };
+    if (board === null) return { key: boardError ? offKey() : "game.loading" };
     var i = indexOf(nick);
-    if (i < 0) return { key: "game.unranked" };
+    if (i < 0) return { key: TX.unranked };
     var v = { r: i + 1, t: total, n: board[i].score }, last = lastSave[k];
     if (last && last.saved && last.score === board[i].score) return { key: "game.newRecord", vars: v, cls: "ok" };
     return { key: "game.rank", vars: v };
@@ -160,19 +180,21 @@ document.addEventListener("DOMContentLoaded", function () {
     setText(pillText, t);
   }
 
+  function offKey() { return boardError === "key" ? "kulisy.keyBad" : boardError === "old" ? "kulisy.oldScript" : "game.boardOff"; }
+
   function noteRow(key) { return '<li class="board-note">' + MM.esc(MM.t(key)) + "</li>"; }
 
   function renderBoard() {
     show(boardWrap, true);
-    setText(countEl, board && board.length ? MM.tf("game.boardCount", { n: total }) : "");
+    setText(countEl, board && board.length ? MM.tf(TX.count, { n: total }) : "");
     var more = !!(board && board.length > COMPACT + 2);
     show(moreBtn, more);
     if (more) {
       setText(moreBtn, showAll ? MM.t("game.showLess") : MM.tf("game.showAll", { n: total }));
       moreBtn.setAttribute("aria-expanded", showAll ? "true" : "false");
     }
-    if (board === null) { setHTML(list, noteRow(boardError ? "game.boardOff" : "game.loading")); return; }
-    if (!board.length) { setHTML(list, noteRow("game.boardEmpty")); return; }
+    if (board === null) { setHTML(list, noteRow(boardError ? offKey() : "game.loading")); return; }
+    if (!board.length) { setHTML(list, noteRow(TX.empty)); return; }
     var me = indexOf(nick);
     var compact = !showAll && more;
     var html = "", prev = -1, best = Math.max(1, board[0].score);
@@ -239,7 +261,11 @@ document.addEventListener("DOMContentLoaded", function () {
     if (loading) return loading;
     if (maxAge && board && Date.now() - lastLoad < maxAge) return Promise.resolve();
     var no = ++reqNo;
-    loading = B.load().then(function (d) { applyBoard(d, no); }, function () { boardError = true; }).then(function () {
+    loading = B.load().then(function (d) { applyBoard(d, no); }, function (err) {
+      // kulisy: arkusz nie zna hasła albo ma stary skrypt bez kulis (wtedy mówimy, co poprawić)
+      var m = err && err.message;
+      boardError = kul && m === "key" ? "key" : kul && (m === "game" || m === "old script") ? "old" : true;
+    }).then(function () {
       loading = null;
       renderAll();
     });
@@ -336,12 +362,12 @@ document.addEventListener("DOMContentLoaded", function () {
     warned = "";
     input.value = nick;
     // komputer (wspólny laptop przy stoisku): PIN zawsze od nowa; telefon: podpowiedziany
-    pinIn.value = fine ? "" : myPin;
+    pinIn.value = fine || kul ? "" : myPin;
     pinBusy = false;
     playBtn.disabled = false;
     setI18n(playBtn, "game.play");
-    setI18n(panelTitle, mode === "again" ? "game.whoNext" : "game.who");
-    setI18n(panelText, mode === "again" ? "game.whoNextText" : "game.whoText");
+    setI18n(panelTitle, mode === "again" ? TX.whoNext : TX.who);
+    setI18n(panelText, mode === "again" ? TX.whoNextText : TX.whoText);
     msg = null;
     renderMsg();
     show(cancelBtn, !!nick);
@@ -399,9 +425,69 @@ document.addEventListener("DOMContentLoaded", function () {
 
   function blurOnTouch() { if (!fine) input.blur(); } // telefon: chowa klawiaturę, żeby było widać komunikat
 
+  /* wejście do kulis, zmiana nicku w kulisach albo wyjście z nich: zapis i świeża strona
+     (gra, ranking i wygląd ładują się wtedy od nowa). Tylko z internetem: bez niego zamiast gry
+     byłaby strona błędu, więc wtedy nic się nie zmienia. */
+  function switchMode(apply, failMsg, askNext, outsidePanel) {
+    var no = panelNo, fromPanel = panelOpen && !outsidePanel; // przycisk „Opuść kulisy” nie należy do okienka nicku
+    function dropped() { return fromPanel && no !== panelNo; } // okienko zamknięte w międzyczasie (Anuluj, Escape)
+    playBtn.disabled = true;
+    kulExit.disabled = true;
+    if (fromPanel) setMsg("game.loading");
+    var t0 = Date.now();
+    (function wait() {
+      if (dropped()) { playBtn.disabled = false; kulExit.disabled = false; return; }
+      if (syncing && Date.now() - t0 < 2500) { setTimeout(wait, 100); return; }
+      withTimeout(fetch(location.href, { method: "HEAD", cache: "no-store" }), 4000).then(function () {
+        if (dropped()) { playBtn.disabled = false; kulExit.disabled = false; return; }
+        if (apply() === false) { // przeglądarka nie daje nic zapisać: zostajemy na tej stronie
+          playBtn.disabled = false;
+          kulExit.disabled = false;
+          if (fromPanel) setMsg("kulisy.noStorage", null, "bad");
+          else if (failMsg) failMsg("kulisy.noStorage");
+          return;
+        }
+        // askNext: po wyjściu z kulis komputer przy stoisku od razu pyta „Kto gra teraz?”
+        if (!askNext) try { sessionStorage.setItem(P + "nick-reload", "1"); } catch (e) { /* bez pamięci */ }
+        location.reload();
+      }, function () {
+        playBtn.disabled = false;
+        kulExit.disabled = false;
+        if (dropped()) return;
+        if (fromPanel) setMsg("kulisy.offline", null, "bad");
+        else if (failMsg) failMsg("kulisy.offline");
+      });
+    })();
+  }
+
+  var hashing = false;
   function choose() {
+    if (hashing) return;
+    // długi nick może być hasłem kulis: pierwsze sprawdzenie trwa chwilę, więc najpierw widać „Sprawdzam…”
+    if (KU && KU.slowCheck && KU.slowCheck(input.value)) {
+      hashing = true; playBtn.disabled = true; setMsg("game.pinChecking");
+      setTimeout(function () { KU.parse(input.value); hashing = false; playBtn.disabled = false; setMsg(null); choose(); }, 40);
+      return;
+    }
+    // tajne hasło w nicku = kulisy (hasło z literówką odrzuci arkusz, patrz B.pin niżej)
+    var kp = KU ? KU.parse(input.value) : null;
+    if (kp) {
+      if (!kp.nick) { setMsg("kulisy.nickMissing", null, "bad"); blurOnTouch(); return; }
+      if (kul && kp.key === kul.key && B.key(kp.nick) === myKey()) { setMsg(null); closePanel(); renderAll(); return; }
+      switchMode(function () { return KU.enter(kp.nick, kp.key); });
+      return;
+    }
     var name = B.cleanName(input.value);
     if (!name) { setMsg("game.nickBad", null, "bad"); blurOnTouch(); return; }
+    if (kul) {
+      // w kulisach: ten sam nick = gramy dalej; inny nick = ktoś spoza kulis, wracamy do zwykłej gry
+      if (B.key(name) === myKey()) { setMsg(null); closePanel(); renderAll(); return; }
+      switchMode(function () {
+        KU.leave();
+        try { sessionStorage.setItem(P + "nick-prefill", name); } catch (e) { /* bez pamięci */ }
+      }, null, true);
+      return;
+    }
     var code = String(pinIn.value || "").trim();
     if (!PIN_RE.test(code)) { setMsg("game.pinBad", null, "bad"); blurOnTouch(); try { pinIn.focus(); } catch (e) { /* nic */ } return; }
     var k = B.key(name), changed = k !== myKey(), i = indexOf(name);
@@ -419,6 +505,7 @@ document.addEventListener("DOMContentLoaded", function () {
       pinBusy = false;
       playBtn.disabled = false;
       setMsg(null);
+      if (st === "name") { setMsg("game.nickRefused", null, "bad"); blurOnTouch(); return; } // np. nick podobny do hasła kulis
       if (st === "bad") { setMsg("game.pinWrong", { name: "⁨" + name + "⁩" }, "bad"); pinIn.value = ""; blurOnTouch(); return; }
       if (st === "locked") { setMsg("game.pinLocked", null, "bad"); blurOnTouch(); return; }
       i = indexOf(name);
@@ -475,7 +562,14 @@ document.addEventListener("DOMContentLoaded", function () {
     if (v !== pinIn.value) pinIn.value = v;
     if (msg && !playBtn.disabled) setMsg(null);
   });
-  input.addEventListener("input", function () {
+  input.addEventListener("input", function (e) {
+    // zwykły nick: najwyżej 30 znaków jak w v6 (maxlength w gra.html blokuje dalsze pisanie);
+    // dopiero z hasłem kulis na początku można dopisać dłuższy nick (do 64 znaków)
+    if (B && KU) {
+      var v = input.value, kulis = v.length >= B.maxName && !!KU.parse(v);
+      input.maxLength = kulis ? 64 : B.maxName;
+      if (!kulis && v.length > B.maxName && !(e && e.isComposing)) input.value = v.slice(0, B.maxName); // np. ktoś popsuł hasło w długim wpisie
+    }
     if (warned) { warned = ""; setI18n(playBtn, "game.play"); }
     if (msg && !playBtn.disabled) setMsg(null);
   });
@@ -499,7 +593,7 @@ document.addEventListener("DOMContentLoaded", function () {
       if (!space || typing || (tag === "BUTTON" && t.form)) return; // tych klawiszy gra i tak nie bierze
       var r = frame.getBoundingClientRect();
       var seen = Math.min(r.bottom, window.innerHeight) - Math.max(r.top, 0);
-      if (seen < r.height * 0.4 || t === moreBtn || t === changeBtn) { e.stopImmediatePropagation(); return; }
+      if (seen < r.height * 0.4 || t === moreBtn || t === changeBtn || t === kulExit) { e.stopImmediatePropagation(); return; }
       if (!e.repeat) askFirst(e);
       return;
     }
@@ -517,12 +611,42 @@ document.addEventListener("DOMContentLoaded", function () {
   // klik w grę po przerwie: najpierw „Kto gra teraz?” (ten klik nie dochodzi do gry)
   frame.addEventListener("pointerdown", function (e) { if (e.target === canvas) askFirst(e); }, true);
 
+  /* ---------- kulisy: wygląd, przycisk wyjścia ---------- */
+  var look = kul ? KU.loadLook(nick) : null;
+  document.body.classList.toggle("kulisy", !!kul); // kulisy.js mógł ją dodać od razu, a bez rankingu kulis nie ma
+  if (kul) {
+    var themeMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeMeta) themeMeta.setAttribute("content", "#20271d"); // pasek przeglądarki w telefonie też ciemniejszy
+    show(kulBar, true);
+    show(lookForm, true);
+    show(pinIn, false);
+    show(pinLabel, false);
+    setI18n(boardTitle, TX.board);
+    KU.mountLook(lookForm, look, function () { KU.saveLook(nick, look); armIdle(); });
+    // zmiana wyglądu to też aktywność: komputer nie pyta wtedy „Kto gra teraz?”
+    lookForm.addEventListener("focusin", function () { armIdle(); });
+    lookForm.addEventListener("pointerdown", function () { armIdle(); });
+    kulExit.addEventListener("click", function () {
+      if (kulExit.disabled) return;
+      exitNote = null;
+      switchMode(function () { KU.leave(); }, function (key) {
+        exitNote = key;
+        if (panelOpen) setMsg(key, null, "bad"); // na telefonie pasek stanu chowa się pod okienkiem nicku
+        renderPlayer();
+        clearTimeout(exitNoteTimer);
+        exitNoteTimer = setTimeout(function () { exitNote = null; renderPlayer(); }, 6000);
+      }, true, true);
+    });
+  }
+
   window.MM_GAME = MatchaFlap.start(canvas, {
     colors: MM.cups().map(function (c) { return c.color; }),
     text: function (k) { return MM.t(k); },
     loadBest: function () { return engineBest; },
-    // skórka kubka wynika z rekordu: 0-10 podstawowa, 11-20 poziom 1, 21-30 poziom 2 ... (najwyżej 5)
-    skin: function () { return skinFor(personalBest()); },
+    // skórka kubka wynika z rekordu: 0-10 podstawowa, 11-20 poziom 1, 21-30 poziom 2 ... (najwyżej 5);
+    // w kulisach można ją wybrać samemu
+    skin: function () { return look && look.skin !== "auto" ? +look.skin : skinFor(personalBest()); },
+    look: kul ? function () { return look; } : undefined,
     saveBest: function (v) {
       engineBest = v;
       if (!boardOn) MM.save("mm-flap-best", String(v));
@@ -547,7 +671,18 @@ document.addEventListener("DOMContentLoaded", function () {
       afterReload = sessionStorage.getItem(P + "nick-reload") === "1";
       sessionStorage.removeItem(P + "nick-reload");
     } catch (e) { /* bez pamięci */ }
-    if (!nick) openPanel("first");
+    var prefill = "";
+    try {
+      prefill = sessionStorage.getItem(P + "nick-prefill") || "";
+      sessionStorage.removeItem(P + "nick-prefill");
+    } catch (e) { /* bez pamięci */ }
+    if (prefill && !kul) {
+      // ktoś wpisał swój nick w kulisach: zwykła gra z tym nickiem, został tylko PIN
+      openPanel("first");
+      input.value = prefill;
+      try { pinIn.focus(); } catch (e) { /* nic */ }
+    }
+    else if (!nick) openPanel("first");
     else if (fine && !afterReload) openPanel("again");
     else armIdle();
     if (queue[myKey()]) trying = true;

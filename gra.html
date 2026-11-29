@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Game · Match(a) Makers</title>
-<meta name="description" content="Matcha and conversations with new people. Students' Room, Faculty of Physics, University of Warsaw.">
+<meta name="description" content="Green break for your grey day. Matcha and conversations with new people at the Student Club, Faculty of Physics, University of Warsaw.">
 <meta property="og:title" content="Match(a) Makers">
-<meta property="og:description" content="Matcha and conversations with new people. Students' Room, Faculty of Physics, University of Warsaw.">
+<meta property="og:description" content="Green break for your grey day. Matcha and conversations with new people at the Student Club, Faculty of Physics, University of Warsaw.">
 <meta name="theme-color" content="#f7f2e6">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -22,6 +22,11 @@
     <h1 data-i18n="game.title"></h1>
     <nav class="game-tabs hidden" id="game-tabs" data-i18n-aria="tabs.aria"></nav>
   </div>
+  <!-- kulisy (tryb organizatorów, js/kulisy.js): widać tylko po wpisaniu hasła w nicku -->
+  <div class="kulisy-bar hidden" id="kulisy-bar">
+    <p class="kulisy-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h18M4 3v18c3 0 5-4 5-9S7 5 4 3zM20 3v18c-3 0-5-4-5-9s2-7 5-9z"/></svg><span class="kulisy-tag-text"><strong data-i18n="kulisy.tag"></strong> <span data-i18n="kulisy.tagSub"></span></span></p>
+    <button class="btn kulisy-exit" type="button" id="kulisy-exit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span data-i18n="kulisy.exit"></span></button>
+  </div>
   <div class="record-bar hidden" id="record-bar"></div>
   <div class="game-frame" id="game-frame">
     <canvas id="game"></canvas>
@@ -33,7 +38,7 @@
         <div class="nick-row">
           <label class="sr-only" for="nick" data-i18n="game.nick"></label>
           <input id="nick" name="nick" type="text" maxlength="30" data-i18n-ph="game.nickPh" enterkeyhint="go" autocapitalize="words" autocorrect="off" spellcheck="false">
-          <label class="sr-only" for="pin" data-i18n="game.pin"></label>
+          <label class="sr-only" for="pin" id="pin-label" data-i18n="game.pin"></label>
           <input class="pin-in" id="pin" name="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="3" data-i18n-ph="game.pinPh" autocomplete="off" enterkeyhint="go">
           <button class="btn green" type="submit" id="play-btn" data-i18n="game.play"></button>
         </div>
@@ -46,10 +51,11 @@
     <p class="player-who"><span id="player-name"></span> <button class="link-btn" type="button" id="change-nick" data-i18n="game.changeNick"></button></p>
     <p class="player-status" id="player-status" aria-live="polite"></p>
   </div>
+  <form class="kulisy-look hidden" id="kulisy-look" autocomplete="off" novalidate></form>
   <p class="game-help" data-i18n="game.help"></p>
   <div class="board-wrap hidden" id="board-wrap">
     <div class="board-head">
-      <h2 data-i18n="game.board"></h2>
+      <h2 id="board-title" data-i18n="game.board"></h2>
       <span class="board-count" id="board-count"></span>
     </div>
     <ol class="board" id="board"></ol>
@@ -65,6 +71,7 @@
 <script src="js/common.js"></script>
 <script src="js/game-tabs.js"></script>
 <script src="js/leaderboard.js"></script>
+<script src="js/kulisy.js"></script>
 <script src="js/pages/game-page.js"></script>
 </body>
 </html>

@@ -93,6 +93,7 @@
     if (demo) return Demo.pin(name, code, claim);
     var body = JSON.stringify({ action: "pin", name: name, pin: code, claim: !!claim });
     return withTimeout(fetch(url(), { method: "POST", body: body }).then(readJson), 10000).then(function (d) {
+      if (d && d.ok === false && d.error === "name") return "name"; // arkusz nie przyjmuje tego nicku (np. podobnego do hasła kulis)
       return d && d.ok && /^(ok|new|free|bad|locked)$/.test(d.pin) ? d.pin : "off";
     }, function () { return "off"; });
   }

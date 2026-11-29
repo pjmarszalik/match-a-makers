@@ -6,7 +6,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
   var ICONS = {
     cups: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 5h14l-1.6 14.2a2 2 0 0 1-2 1.8H8.6a2 2 0 0 1-2-1.8z"/><path d="M5.6 10h12.8"/></svg>',
-    dress: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 3h6l-1 5 4 13H6l4-13z"/><path d="M10 8h4"/></svg>',
     quiz: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7"/><path d="M12 17h.01"/></svg>',
     matcha: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c-5 0-8-3.5-8-8 6 0 8 3 8 8z"/><path d="M12 21c5 0 8-3.5 8-8-6 0-8 3-8 8z"/><path d="M12 21V9"/><path d="M12 9c0-3 1.5-5 4-6"/></svg>',
     game: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="11" rx="4"/><path d="M8 11v3M6.5 12.5h3"/><path d="M15.5 12h.01M18 13.5h.01"/></svg>',
@@ -18,7 +17,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
   var TILES = [
     ["kubki.html", "cups", "nav.cups", "home.tile.cups"],
-    ["sukienka.html", "dress", "nav.dress", "home.tile.dress"],
     ["quiz.html", "quiz", "nav.quiz", "home.tile.quiz"],
     ["matcha.html", "matcha", "nav.matcha", "home.tile.matcha"],
     ["gra.html", "game", "nav.game", "home.tile.game"],

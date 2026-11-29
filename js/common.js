@@ -22,6 +22,14 @@
   }
 
   /* ---------- język ---------- */
+  /* po polsku jednoliterowe słowa (a, i, o, u, w, z) nie zostają same na końcu linii:
+     spacja po nich staje się twardą spacją. Dwa przebiegi, bo bywają dwa takie słowa z rzędu. */
+  var GLUE = /(^|[\s(„])([aiouwzAIOUWZ]) /g;
+  function glue(s) {
+    if (MM.lang !== "pl" || typeof s !== "string") return s;
+    return s.replace(GLUE, "$1$2\u00A0").replace(GLUE, "$1$2\u00A0");
+  }
+
   function detectLang() {
     var q = new URLSearchParams(location.search).get("lang");
     if (q === "pl" || q === "en") { save("mm-lang", q); return q; }
@@ -48,7 +56,7 @@
 
     t: function (key) {
       var dict = TEXT[MM.lang] || TEXT.en;
-      if (dict[key] !== undefined) return dict[key];
+      if (dict[key] !== undefined) return glue(dict[key]);
       if (TEXT.en[key] !== undefined) return TEXT.en[key];
       return key;
     },
@@ -57,7 +65,7 @@
     pick: function (v) {
       if (v === null || v === undefined) return "";
       if (typeof v === "string") return v;
-      return v[MM.lang] || v.en || "";
+      return v[MM.lang] ? glue(v[MM.lang]) : v.en || "";
     },
 
     setLang: function (lang) {
@@ -212,7 +220,6 @@
   var NAV = [
     ["index.html", "nav.home", "home"],
     ["kubki.html", "nav.cups", "cups"],
-    ["sukienka.html", "nav.dress", "dress"],
     ["quiz.html", "nav.quiz", "quiz"],
     ["matcha.html", "nav.matcha", "matcha"],
     ["gra.html", "nav.game", "game"],

@@ -1,92 +1,151 @@
 /* ==========================================================
-   QUIZ "Jaką jesteś stałą?" (wersja robocza)
-   Każda odpowiedź daje punkt jednej stałej (cup = key z cups.js:
-   "pi", "e", "h" albo "k"). Wygrywa stała z największą liczbą punktów.
-   Pytania można dopisywać i usuwać. Liczba odpowiedzi może być dowolna.
-   results: krótki "charakter" każdej stałej, pokazywany na końcu.
+   QUIZ "Jaką jesteś stałą?"
+   Każda odpowiedź daje punkty stałym (pts, klucze z cups.js: "pi", "e",
+   "h", "k"): 2 punkty swojej stałej, a czasem 1 punkt pokrewnej.
+   Wygrywa stała z największą sumą. Przy remisie liczy się najpóźniejsza
+   odpowiedź (najpierw jej stała za 2 punkty, potem ta za 1).
+   Punkty są rozłożone tak, że każda stała wygrywa mniej więcej co czwarty
+   raz. Po zmianie pts pilnuj, żeby każda stała miała tyle samo punktów
+   do zdobycia (teraz 18) i tyle samo razy dawała i dostawała punkt.
+   results: opis (text), jak rozmawiasz (talk), z którą stałą rozmawia się
+   najlepiej (match = key innej stałej) i dlaczego (matchWhy).
+   Zapis e^(iπ) strona pokazuje jako potęgę.
    ========================================================== */
 
 window.MM_QUIZ = [
   {
-    q: { en: "It's Friday evening. You are most likely...", pl: "Piątek wieczór. Najpewniej..." },
+    q: { en: "Monday, 8:15 lecture. Where are you?", pl: "Poniedziałek, wykład na 8:15. Gdzie jesteś?" },
     a: [
-      { en: "starting a conversation that lasts until 3 a.m.", pl: "zaczynasz rozmowę, która potrwa do 3 w nocy", cup: "pi" },
-      { en: "at the same place with the same friends, and it gets better every week", pl: "siedzisz w tym samym miejscu z tymi samymi znajomymi i co tydzień jest lepiej", cup: "e" },
-      { en: "at home, finally sorting out one small thing", pl: "jesteś w domu i wreszcie ogarniasz jedną drobną sprawę", cup: "h" },
-      { en: "at a party that got way too hot", pl: "jesteś na imprezie, na której zrobiło się za gorąco", cup: "k" }
+      { en: "Back row, still chatting to someone I met on the tram", pl: "W ostatnim rzędzie, dalej gadam z kimś poznanym w tramwaju", pts: { pi: 2 } },
+      { en: "In my usual seat. Haven't missed one this term", pl: "Tam, gdzie zawsze. W tym semestrze zero nieobecności", pts: { e: 2, h: 1 } },
+      { en: "Front row at 8:14, with a spare pen", pl: "W pierwszym rzędzie o 8:14, z zapasowym długopisem", pts: { h: 2, e: 1 } },
+      { en: "Bursting in at 8:30 and saying hi to the whole room", pl: "Wpadam o 8:30 i witam się z całą salą", pts: { k: 2 } }
     ]
   },
   {
-    q: { en: "Your desk right now:", pl: "Twoje biurko w tej chwili:" },
+    q: { en: "Group project due at midnight. What do you post in the group chat?", pl: "Projekt grupowy, oddajemy o północy. Co wrzucasz na grupę?" },
     a: [
-      { en: "Notes full of circles and doodles.", pl: "Notatki pełne kółek i bazgrołów.", cup: "pi" },
-      { en: "A pile that keeps growing.", pl: "Stos, który ciągle rośnie.", cup: "e" },
-      { en: "Perfect order. Everything has its place.", pl: "Idealny porządek. Wszystko ma swoje miejsce.", cup: "h" },
-      { en: "Organised chaos.", pl: "Uporządkowany chaos.", cup: "k" }
+      { en: "A 3:14 voice message that cuts off mid-sentence", pl: "Głosówkę na 3:14, która urywa się w pół zdania", pts: { pi: 2, k: 1 } },
+      { en: "'Next time, let's start a month earlier'", pl: "„Następny projekt zaczynamy miesiąc wcześniej”", pts: { e: 2, h: 1 } },
+      { en: "'Page 4, equation 3: there's a minus missing'", pl: "„Strona 4, równanie 3: brakuje minusa”", pts: { h: 2 } },
+      { en: "'Call? I've got energy drinks and zero slides'", pl: "„Dzwonimy? Mam energetyki i zero slajdów”", pts: { k: 2, pi: 1 } }
     ]
   },
   {
-    q: { en: "Pick a superpower.", pl: "Wybierz supermoc." },
+    q: { en: "BUW library in exam season. Where do you sit?", pl: "BUW w sesji. Gdzie siadasz?" },
     a: [
-      { en: "Never running out of things to say", pl: "Nigdy nie brakuje ci tematów", cup: "pi" },
-      { en: "Getting a little better at everything, every day", pl: "Codziennie robisz małe postępy we wszystkim", cup: "e" },
-      { en: "Seeing the world at the scale of atoms", pl: "Widzisz świat w skali atomów", cup: "h" },
-      { en: "Controlling temperature", pl: "Kontrolujesz temperaturę", cup: "k" }
+      { en: "Nowhere. I meet someone on the stairs and we talk until closing", pl: "Nigdzie. Spotykam kogoś na schodach i gadamy do zamknięcia", pts: { pi: 2, k: 1 } },
+      { en: "I check 37% of the seats, then take the first that beats them all", pl: "Oglądam 37% miejsc, a potem siadam na pierwszym lepszym", pts: { e: 2 } },
+      { en: "By the one socket that works. I know exactly where it is", pl: "Przy jedynym działającym gniazdku. Wiem dokładnie, gdzie jest", pts: { h: 2 } },
+      { en: "In the roof garden, with ten friends and no books", pl: "W ogrodzie na dachu, z dziesięcioma znajomymi i bez książek", pts: { k: 2 } }
     ]
   },
   {
-    q: { en: "In a group project you are the one who...", pl: "W projekcie grupowym to ty..." },
+    q: { en: "Dorm kitchen, 10 p.m. What are you up to?", pl: "Kuchnia w akademiku, 22:00. Co robisz?" },
     a: [
-      { en: "keeps the discussion going", pl: "podtrzymujesz dyskusję", cup: "pi" },
-      { en: "makes steady progress every day", pl: "systematycznie robisz postępy", cup: "e" },
-      { en: "checks every detail", pl: "sprawdzasz każdy szczegół", cup: "h" },
-      { en: "brings the energy at 2 a.m. before the deadline", pl: "wnosisz energię o 2 w nocy przed terminem", cup: "k" }
+      { en: "Making pizza and chatting to whoever walks in", pl: "Robię pizzę i gadam z każdym, kto wejdzie", pts: { pi: 2 } },
+      { en: "Feeding my sourdough starter. Day 40 and still growing", pl: "Dokarmiam zakwas. Ma już 40 dni i ciągle rośnie", pts: { e: 2 } },
+      { en: "Pierogi for the week. Energy in small packets", pl: "Lepię pierogi na tydzień. Energia w małych porcjach", pts: { h: 2 } },
+      { en: "Cooking for twelve. The smoke alarm joins the party", pl: "Gotuję dla dwunastu osób. Czujnik dymu też się włącza", pts: { k: 2 } }
     ]
   },
   {
-    q: { en: "Choose a place to talk.", pl: "Wybierz miejsce do rozmowy." },
+    q: { en: "You're whisking matcha with a bamboo whisk. How?", pl: "Ubijasz matchę bambusową miotełką. Jak?" },
     a: [
-      { en: "A long walk with no destination", pl: "Długi spacer bez celu", cup: "pi" },
-      { en: "Your favourite café, as always", pl: "Ulubiona kawiarnia, jak zawsze", cup: "e" },
-      { en: "A quiet corner", pl: "Cichy kąt", cup: "h" },
-      { en: "Next to the ping-pong table", pl: "Przy stole do ping-ponga", cup: "k" }
+      { en: "In circles. I know it's supposed to be zigzags", pl: "W kółko. Wiem, że powinno się zygzakiem", pts: { pi: 2 } },
+      { en: "Slowly at first, then faster and faster", pl: "Najpierw powoli, potem coraz szybciej", pts: { e: 2 } },
+      { en: "Zigzags for exactly 15 seconds, like in the tutorial", pl: "Zygzakiem przez równe 15 sekund, jak na filmiku", pts: { h: 2 } },
+      { en: "So hard there's foam on the ceiling", pl: "Tak mocno, że piana ląduje na suficie", pts: { k: 2 } }
     ]
   },
   {
-    q: { en: "How do you drink your tea?", pl: "Jak pijesz herbatę?" },
+    q: { en: "The whole M1 line with someone you barely know. How does it go?", pl: "Cała linia M1 z kimś, kogo ledwo znasz. Jak to wygląda?" },
     a: [
-      { en: "Refilled again and again", pl: "Dolewaną bez końca", cup: "pi" },
-      { en: "A little stronger every time", pl: "Za każdym razem trochę mocniejszą", cup: "e" },
-      { en: "Exactly the same way, measured to the gram", pl: "Zawsze tak samo, odmierzoną co do grama", cup: "h" },
-      { en: "Very hot or iced, never lukewarm", pl: "Bardzo gorącą albo z lodem, nigdy letnią", cup: "k" }
+      { en: "We stay on at Młociny and keep talking all the way back to Kabaty", pl: "Na Młocinach nie wysiadamy i gadamy dalej, aż do Kabat", pts: { pi: 2 } },
+      { en: "Awkward silence at Kabaty, inside jokes by Młociny", pl: "Na Kabatach niezręczna cisza, na Młocinach mamy już swoje żarty", pts: { e: 2 } },
+      { en: "We ride in silence and neither of us minds", pl: "Jedziemy w ciszy i nikomu to nie przeszkadza", pts: { h: 2 } },
+      { en: "Half the carriage joins in", pl: "Do rozmowy dołącza pół wagonu", pts: { k: 2 } }
     ]
   },
   {
-    q: { en: "Your phone's photo gallery is mostly...", pl: "W twojej galerii zdjęć są głównie..." },
+    q: { en: "Friday, 9 p.m. Where can we find you?", pl: "Piątek, 21:00. Gdzie cię szukać?" },
     a: [
-      { en: "screenshots of conversations", pl: "zrzuty ekranu z rozmów", cup: "pi" },
-      { en: "before-and-after photos", pl: "zdjęcia „przed i po”", cup: "e" },
-      { en: "close-ups of tiny things", pl: "zbliżenia drobnych rzeczy", cup: "h" },
-      { en: "concerts and parties", pl: "koncerty i imprezy", cup: "k" }
+      { en: "On a walk round Pole Mokotowskie that ends up in Powiśle at 3 a.m.", pl: "Na spacerze po Polu Mokotowskim, a o 3 w nocy jestem na Powiślu", pts: { pi: 2 } },
+      { en: "Same pub as always. It gets better every week", pl: "W tej samej knajpie co zawsze. Co tydzień jest lepiej", pts: { e: 2 } },
+      { en: "At home, doing a 1000-piece puzzle one piece at a time", pl: "W domu. Układam puzzle z 1000 elementów, kawałek po kawałku", pts: { h: 2, e: 1 } },
+      { en: "At a house party so hot we open the windows in December", pl: "Na domówce. Jest tak gorąco, że w grudniu otwieramy okna", pts: { k: 2 } }
+    ]
+  },
+  {
+    q: { en: "You get a matcha at the Student Club. The cup's colour is your topic. What next?", pl: "Dostajesz matchę w Klubie Studenta. Kolor kubka to temat rozmowy. Co dalej?" },
+    a: [
+      { en: "Find someone with my colour and talk long after the cup's empty", pl: "Szukam kogoś z tym samym kolorem. Kubek pusty, a my dalej gadamy", pts: { pi: 2 } },
+      { en: "Come back tomorrow. The second chat is always better", pl: "Wracam jutro, bo druga rozmowa zawsze jest lepsza", pts: { e: 2 } },
+      { en: "Read exactly what the colour means before saying a word", pl: "Najpierw czytam, co dokładnie znaczy kolor. Potem się odzywam", pts: { h: 2 } },
+      { en: "Head straight for someone with a different colour, on purpose", pl: "Celowo idę do kogoś z innym kolorem", pts: { k: 2, pi: 1 } }
     ]
   }
 ];
 
 window.MM_QUIZ_RESULTS = {
   pi: {
-    en: "Endless and never repetitive. Your conversations go on and on, and no two are the same.",
-    pl: "Bez końca i bez powtórek. Twoje rozmowy trwają i trwają, a żadna nie jest taka sama."
+    text: {
+      en: "Nobody has heard you tell the same story twice, or get to the end of one. The digits of π don't repeat or end either.",
+      pl: "Nikt jeszcze nie usłyszał od ciebie tej samej historii dwa razy. Ani żadnej do końca. Cyfry pi po przecinku też się nie powtarzają i nie kończą."
+    },
+    talk: {
+      en: "You start with the weather, and two hours later nobody remembers how you got to black holes.",
+      pl: "Zaczynasz od pogody, a po dwóch godzinach nikt nie pamięta, jak doszło do czarnych dziur."
+    },
+    match: "e",
+    matchWhy: {
+      en: "Euler's number comes back every week for the next part of the story.",
+      pl: "Liczba e co tydzień wraca po ciąg dalszy."
+    }
   },
   e: {
-    en: "Natural growth. People like you more the longer they know you, and every conversation with you pays off.",
-    pl: "Naturalny wzrost. Im dłużej ktoś cię zna, tym bardziej cię lubi, a każda rozmowa z tobą procentuje."
+    text: {
+      en: "You do a little every day from October, and by January nobody in your year can keep up. Compound interest grows the same way, and that's where Bernoulli first ran into e.",
+      pl: "Od października robisz po trochu codziennie, a w styczniu nikt na roku za tobą nie nadąża. Procent składany rośnie dokładnie tak samo i to przy nim Bernoulli trafił na liczbę e."
+    },
+    talk: {
+      en: "You listen for the first 37% of the conversation, then come in with the best line of the evening.",
+      pl: "Przez pierwsze 37% rozmowy słuchasz, a potem rzucasz najlepszy tekst wieczoru."
+    },
+    match: "pi",
+    matchWhy: {
+      en: "You and π meet in e^(iπ) + 1 = 0, an equation some people get as a tattoo.",
+      pl: "Z liczbą pi spotykacie się we wzorze e^(iπ) + 1 = 0, który niektórzy mają wytatuowany."
+    }
   },
   h: {
-    en: "Small things, big meaning. You notice the tiny details that everyone else misses.",
-    pl: "Małe rzeczy, wielkie znaczenie. Zauważasz drobiazgi, które inni przegapiają."
+    text: {
+      en: "You spot the typo on slide 12 before the lecturer does. Since 2019 the kilogram has been defined using the Planck constant, and your notes are the standard for your whole year.",
+      pl: "Literówkę na slajdzie 12 widzisz szybciej niż wykładowca. Od maja 2019 kilogram definiuje się przez stałą Plancka, a twoje notatki są wzorcem dla całego roku."
+    },
+    talk: {
+      en: "You remember a number someone mentioned an hour ago, down to the last decimal.",
+      pl: "Pamiętasz co do przecinka liczbę, którą ktoś podał godzinę temu."
+    },
+    match: "k",
+    matchWhy: {
+      en: "It was Planck who introduced you two, back in 1900.",
+      pl: "To Planck was sobie przedstawił, jeszcze w 1900 roku."
+    }
   },
   k: {
-    en: "All about energy and temperature. You bring the warmth, and a little bit of chaos.",
-    pl: "Energia i temperatura. Wnosisz ciepło i odrobinę chaosu."
+    text: {
+      en: "You walk into a cold room and ten minutes later everyone's taking their jumpers off. Your desk only ever gets messier, but that's the second law of thermodynamics, so it's not your fault.",
+      pl: "Wchodzisz do zimnej sali i po dziesięciu minutach wszyscy zdejmują swetry. Bałagan na biurku tylko rośnie, ale to druga zasada termodynamiki, więc nie twoja wina."
+    },
+    talk: {
+      en: "You raise the temperature of any conversation, and five minutes later everyone's talking at once.",
+      pl: "Podnosisz temperaturę każdej rozmowy i po pięciu minutach wszyscy mówią naraz."
+    },
+    match: "h",
+    matchWhy: {
+      en: "After a party, only the Planck constant knows who left their keys where.",
+      pl: "Po imprezie tylko stała Plancka wie, kto gdzie zostawił klucze."
+    }
   }
 };

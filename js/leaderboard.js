@@ -74,12 +74,14 @@
   /* PIN nicku (3 cyfry, wspólny dla obu gier, trzymany w zakładce "Gracze" arkusza).
      claim = jeśli nick nie ma jeszcze PIN-u, ustaw ten.
      Odpowiedź: "ok" | "new" (PIN ustawiony) | "free" (nick bez PIN-u) | "bad" | "locked"
+     | "name" (arkusz nie przyjmuje tego nicku, np. podobnego do hasła kulis)
      albo "off" (brak internetu albo stary skrypt bez PIN-ów: wtedy sprawdzi to dopiero zapis wyniku). */
   function pin(name, code, claim) {
     if (!enabled()) return Promise.resolve("off");
     if (demo) return Demo.pin(name, code, claim);
     var body = JSON.stringify({ action: "pin", name: name, pin: code, claim: !!claim });
     return withTimeout(fetch(url(), { method: "POST", body: body }).then(readJson), 10000).then(function (d) {
+      if (d && d.ok === false && d.error === "name") return "name";
       return d && d.ok && /^(ok|new|free|bad|locked)$/.test(d.pin) ? d.pin : "off";
     }, function () { return "off"; });
   }

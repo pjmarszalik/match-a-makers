@@ -5,6 +5,9 @@
    działa tak samo na każdym ekranie (60 Hz, 120 Hz itd.).
 
    Ustawienia trudności są w obiekcie TUNING poniżej.
+   Wygląd tła i kubka (THEMES, kształty) można zmienić tylko w kulisach
+   (js/kulisy.js); zwykła gra zawsze ma tło "day" i kubek "cup".
+   Hitbox, rozmiar i prędkość są zawsze takie same.
    ========================================================== */
 
 (function () {
@@ -25,6 +28,26 @@
   };
 
   var STEP = 1 / 120;
+
+  /* tła: "day" to zwykła gra (te same kolory co zawsze), reszta tylko w kulisach */
+  var THEMES = {
+    day: { sky: ["#f7f2e6", "#e3ecc8"], sun: "rgba(255, 225, 160, 0.55)", hills: ["#d3e0ab", "#bccf8a"],
+      leaf: "rgba(122, 154, 58, 0.28)", leafLine: "rgba(79, 107, 34, 0.25)",
+      ground: "#c99d6c", groundTop: "#a97c4f", groundLine: "rgba(120, 80, 40, 0.25)", ink: "#1f2a1b", soft: "#4b5745" },
+    dusk: { sky: ["#463a66", "#f0a273"], sun: "rgba(255, 196, 128, 0.8)", hills: ["#9c6f8c", "#73567a"],
+      leaf: "rgba(255, 214, 180, 0.3)", leafLine: "rgba(120, 70, 70, 0.3)",
+      ground: "#80624f", groundTop: "#62493a", groundLine: "rgba(50, 30, 20, 0.3)", ink: "#fff6ea", soft: "#ffe3cc", halo: "rgba(46, 30, 66, 0.7)" },
+    night: { sky: ["#0d1624", "#233650"], moon: "rgba(246, 241, 222, 0.95)", stars: true, hills: ["#1d2c3f", "#142030"],
+      leaf: "rgba(170, 214, 150, 0.2)", leafLine: "rgba(170, 214, 150, 0.16)",
+      ground: "#39311f", groundTop: "#29231a", groundLine: "rgba(0, 0, 0, 0.3)", ink: "#eef3ff", soft: "#c3cee0" },
+    sakura: { sky: ["#fff1f5", "#f7d6e2"], sun: "rgba(255, 255, 255, 0.75)", hills: ["#f2c5d5", "#e6a9c0"],
+      leaf: "rgba(233, 112, 157, 0.5)", leafLine: null,
+      ground: "#c99d6c", groundTop: "#a97c4f", groundLine: "rgba(120, 80, 40, 0.25)", ink: "#3b1f2a", soft: "#6b4453" },
+    neon: { sky: ["#120822", "#2c0d48"], ring: "rgba(255, 70, 205, 0.85)", hills: ["#1e0d36", "#260f45"], ridge: ["rgba(0, 229, 255, 0.55)", "rgba(255, 70, 205, 0.55)"],
+      leaf: "rgba(0, 255, 170, 0.35)", leafLine: null,
+      ground: "#170d27", groundTop: "#00e5ff", groundLine: "rgba(255, 70, 205, 0.35)", ink: "#f4ecff", soft: "#d2bfff" }
+  };
+  var SHAPES = { cup: 1, bottle: 1, bowl: 1, can: 1 };
 
   function hexToRgb(h) {
     h = h.replace("#", "");
@@ -58,6 +81,16 @@
     var canRestart = opts.canRestart || function () { return true; };
     // wygląd kubka (0 = podstawowy). Tylko wygląd: hitbox, rozmiar i prędkość się nie zmieniają.
     var skinTier = opts.skin || function () { return 0; };
+    // kulisy: {theme, shape, color} (kolor "auto" albo brak = zmienia się co punkt)
+    var lookFn = opts.look || null;
+    var look = { theme: "day", shape: "cup", color: null };
+    // gwiazdy (tło "night"): stały układ z własnego generatora, żeby nie ruszać Math.random zwykłej gry
+    var stars = [];
+    (function () {
+      var sd = 7;
+      function r() { sd = (sd * 16807) % 2147483647; return (sd - 1) / 2147483646; }
+      for (var si = 0; si < 46; si++) stars.push({ x: r(), y: r() * 0.62, r: 0.6 + r() * 1.3, p: r() * 6.28 });
+    })();
 
     function resize() {
       var r = canvas.getBoundingClientRect();
@@ -205,7 +238,7 @@
             colorFrom = palette[colorIdx % palette.length];
             colorIdx++;
             colorT = 0;
-            burst(palette[colorIdx % palette.length]);
+            burst(look.color || palette[colorIdx % palette.length]);
           }
           if (player.x + hx > p.x + 4 && player.x - hx < p.x + T.pipeW - 4) {
             if (player.y - hy < p.gapY - p.gap / 2 || player.y + hy > p.gapY + p.gap / 2) die();
@@ -225,48 +258,86 @@
 
     /* ---------- rysowanie ---------- */
     function cupColor() {
+      if (look.color) return look.color;
       var to = palette[colorIdx % palette.length];
       return colorT >= 1 ? to : mix(colorFrom, to, colorT);
     }
 
-    function drawBackground() {
+    function drawBackground(th) {
       var g = ctx.createLinearGradient(0, 0, 0, H);
-      g.addColorStop(0, "#f7f2e6");
-      g.addColorStop(1, "#e3ecc8");
+      g.addColorStop(0, th.sky[0]);
+      g.addColorStop(1, th.sky[1]);
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, W, H);
 
-      // słońce
-      ctx.fillStyle = "rgba(255, 225, 160, 0.55)";
-      ctx.beginPath();
-      ctx.arc(W * 0.78, 110, 46, 0, Math.PI * 2);
-      ctx.fill();
+      // gwiazdy (noc)
+      if (th.stars) {
+        stars.forEach(function (st) {
+          ctx.globalAlpha = 0.45 + 0.45 * Math.sin(time * 1.6 + st.p);
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.arc(st.x * W, st.y * H, st.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.globalAlpha = 1;
+      }
+
+      // słońce (albo księżyc, albo neonowy pierścień)
+      if (th.moon) {
+        ctx.fillStyle = "rgba(246, 241, 222, 0.12)";
+        ctx.beginPath();
+        ctx.arc(W * 0.78, 100, 52, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = th.moon;
+        ctx.beginPath();
+        ctx.arc(W * 0.78, 100, 30, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = th.sky[0];
+        ctx.beginPath();
+        ctx.arc(W * 0.78 + 13, 92, 27, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (th.ring) {
+        ctx.strokeStyle = th.ring;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(W * 0.78, 110, 46, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = "rgba(255, 70, 205, 0.12)";
+        ctx.fill();
+      } else {
+        ctx.fillStyle = th.sun;
+        ctx.beginPath();
+        ctx.arc(W * 0.78, 110, 46, 0, Math.PI * 2);
+        ctx.fill();
+      }
 
       // dwa pasma wzgórz (paralaksa)
-      hills(0.15, H - T.ground - 120, 40, "#d3e0ab", 0.011);
-      hills(0.35, H - T.ground - 60, 34, "#bccf8a", 0.017);
+      hills(0.15, H - T.ground - 120, 40, th.hills[0], 0.011, th.ridge && th.ridge[0]);
+      hills(0.35, H - T.ground - 60, 34, th.hills[1], 0.017, th.ridge && th.ridge[1]);
 
-      // liście herbaty w tle
+      // liście herbaty w tle (sakura: płatki)
       leaves.forEach(function (l) {
         ctx.save();
         ctx.translate(l.x, l.y);
         ctx.rotate(l.rot);
         ctx.scale(l.s, l.s);
-        ctx.fillStyle = "rgba(122, 154, 58, 0.28)";
+        ctx.fillStyle = th.leaf;
         ctx.beginPath();
         ctx.ellipse(0, 0, 11, 5, 0, 0, Math.PI * 2);
         ctx.fill();
-        ctx.strokeStyle = "rgba(79, 107, 34, 0.25)";
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(-10, 0);
-        ctx.lineTo(10, 0);
-        ctx.stroke();
+        if (th.leafLine) {
+          ctx.strokeStyle = th.leafLine;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(-10, 0);
+          ctx.lineTo(10, 0);
+          ctx.stroke();
+        }
         ctx.restore();
       });
     }
 
-    function hills(par, base, amp, color, freq) {
+    function hills(par, base, amp, color, freq, ridge) {
       var off = hillX * par;
       ctx.fillStyle = color;
       ctx.beginPath();
@@ -279,6 +350,17 @@
       ctx.lineTo(W, H);
       ctx.closePath();
       ctx.fill();
+      if (ridge) { // neon: świecąca linia grzbietu
+        ctx.strokeStyle = ridge;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (var x2 = 0; x2 <= W + 10; x2 += 10) {
+          var X2 = x2 + off;
+          var y2 = base - Math.sin(X2 * freq) * amp - Math.sin(X2 * freq * 2.3 + 1.7) * amp * 0.35;
+          if (x2 === 0) ctx.moveTo(x2, y2); else ctx.lineTo(x2, y2);
+        }
+        ctx.stroke();
+      }
     }
 
     function drawBamboo(x, y0, y1, seed, capAt) {
@@ -322,13 +404,13 @@
       });
     }
 
-    function drawGround() {
+    function drawGround(th) {
       var y = H - T.ground;
-      ctx.fillStyle = "#c99d6c";
+      ctx.fillStyle = th.ground;
       ctx.fillRect(0, y, W, T.ground);
-      ctx.fillStyle = "#a97c4f";
+      ctx.fillStyle = th.groundTop;
       ctx.fillRect(0, y, W, 5);
-      ctx.strokeStyle = "rgba(120, 80, 40, 0.25)";
+      ctx.strokeStyle = th.groundLine;
       ctx.lineWidth = 2;
       for (var x = -groundX; x < W + 48; x += 48) {
         ctx.beginPath();
@@ -338,14 +420,46 @@
       }
     }
 
+    /* obrys kubka; w kulisach także butelka, czarka i puszka (ten sam hitbox) */
     function cupPath() {
+      var shape = look.shape;
       ctx.beginPath();
-      ctx.moveTo(-20, -25);
-      ctx.lineTo(20, -25);
-      ctx.lineTo(15, 22);
-      ctx.quadraticCurveTo(14.5, 25, 11, 25);
-      ctx.lineTo(-11, 25);
-      ctx.quadraticCurveTo(-14.5, 25, -15, 22);
+      if (shape === "bottle") {
+        ctx.moveTo(-6, -29);
+        ctx.lineTo(6, -29);
+        ctx.lineTo(6, -21);
+        ctx.quadraticCurveTo(15, -18, 15, -8);
+        ctx.lineTo(15, 21);
+        ctx.quadraticCurveTo(15, 25, 11, 25);
+        ctx.lineTo(-11, 25);
+        ctx.quadraticCurveTo(-15, 25, -15, 21);
+        ctx.lineTo(-15, -8);
+        ctx.quadraticCurveTo(-15, -18, -6, -21);
+      } else if (shape === "bowl") {
+        ctx.moveTo(-25, -7);
+        ctx.lineTo(25, -7);
+        ctx.bezierCurveTo(25, 10, 15, 18, 10, 18);
+        ctx.lineTo(11, 24);
+        ctx.lineTo(-11, 24);
+        ctx.lineTo(-10, 18);
+        ctx.bezierCurveTo(-15, 18, -25, 10, -25, -7);
+      } else if (shape === "can") {
+        ctx.moveTo(-16, -20);
+        ctx.quadraticCurveTo(-16, -25, -11, -25);
+        ctx.lineTo(11, -25);
+        ctx.quadraticCurveTo(16, -25, 16, -20);
+        ctx.lineTo(16, 20);
+        ctx.quadraticCurveTo(16, 25, 11, 25);
+        ctx.lineTo(-11, 25);
+        ctx.quadraticCurveTo(-16, 25, -16, 20);
+      } else {
+        ctx.moveTo(-20, -25);
+        ctx.lineTo(20, -25);
+        ctx.lineTo(15, 22);
+        ctx.quadraticCurveTo(14.5, 25, 11, 25);
+        ctx.lineTo(-11, 25);
+        ctx.quadraticCurveTo(-14.5, 25, -15, 22);
+      }
       ctx.closePath();
     }
 
@@ -397,7 +511,7 @@
         ctx.fill();
       }
       ctx.restore();
-      if (tier >= 3) {
+      if (tier >= 3 && look.shape === "cup") {
         // wieczko-kask z daszkiem do tyłu
         ctx.fillStyle = col;
         ctx.beginPath();
@@ -438,40 +552,75 @@
       ctx.rotate(player.angle);
       ctx.scale(1.35, 1.35);
 
-      // słomka
-      ctx.strokeStyle = col;
-      ctx.lineWidth = 4;
-      ctx.lineCap = "round";
-      ctx.beginPath();
-      ctx.moveTo(8, -38);
-      ctx.lineTo(3, -6);
-      ctx.stroke();
+      var shape = look.shape;
+      if (shape === "cup") {
+        // słomka
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 4;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(8, -38);
+        ctx.lineTo(3, -6);
+        ctx.stroke();
+      } else if (shape === "bowl") {
+        // bambusowa miotełka w czarce
+        ctx.strokeStyle = "#cdb57a";
+        ctx.lineWidth = 4;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(10, -36);
+        ctx.lineTo(4, -12);
+        ctx.stroke();
+        ctx.strokeStyle = "#e2d3a4";
+        ctx.lineWidth = 1.4;
+        for (var tn = -3; tn <= 3; tn++) {
+          ctx.beginPath();
+          ctx.moveTo(4.5, -14);
+          ctx.lineTo(3 + tn * 1.8, -3);
+          ctx.stroke();
+        }
+      }
 
       ctx.save();
       cupPath();
       ctx.clip();
-      // szkło
-      ctx.fillStyle = "rgba(255,255,255,0.6)";
-      ctx.fillRect(-30, -30, 60, 60);
-      // matcha (powierzchnia zostaje pozioma, jak prawdziwy płyn)
-      ctx.save();
-      ctx.rotate(-player.angle + player.slosh);
-      ctx.fillStyle = "#7a9a3a";
-      ctx.fillRect(-45, -9, 90, 70);
-      ctx.fillStyle = "#cfe0a0";
-      ctx.fillRect(-45, -11, 90, 5);
-      ctx.restore();
-      // przezroczysty kolor kubka
-      ctx.fillStyle = col;
-      ctx.globalAlpha = 0.25;
-      ctx.fillRect(-30, -30, 60, 60);
-      ctx.globalAlpha = 1;
-      // opaska w kolorze kubka
-      ctx.fillStyle = col;
-      ctx.fillRect(-30, 4, 60, 11);
-      // odblask
-      ctx.fillStyle = "rgba(255,255,255,0.45)";
-      ctx.fillRect(-13, -22, 4, 40);
+      if (shape === "can") {
+        // puszka: nieprzezroczysta, z etykietą
+        ctx.fillStyle = col;
+        ctx.fillRect(-30, -30, 60, 60);
+        ctx.fillStyle = "rgba(255,255,255,0.92)";
+        ctx.fillRect(-30, -8, 60, 20);
+        ctx.fillStyle = "#7a9a3a";
+        ctx.beginPath();
+        ctx.ellipse(0, 2, 7, 3.6, -0.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "rgba(255,255,255,0.35)";
+        ctx.fillRect(-11, -25, 4, 50);
+      } else {
+        // szkło
+        ctx.fillStyle = "rgba(255,255,255,0.6)";
+        ctx.fillRect(-30, -30, 60, 60);
+        // matcha (powierzchnia zostaje pozioma, jak prawdziwy płyn)
+        var lvl = shape === "bowl" ? -1 : -9;
+        ctx.save();
+        ctx.rotate(-player.angle + player.slosh);
+        ctx.fillStyle = "#7a9a3a";
+        ctx.fillRect(-45, lvl, 90, 70);
+        ctx.fillStyle = "#cfe0a0";
+        ctx.fillRect(-45, lvl - 2, 90, 5);
+        ctx.restore();
+        // przezroczysty kolor kubka
+        ctx.fillStyle = col;
+        ctx.globalAlpha = 0.25;
+        ctx.fillRect(-30, -30, 60, 60);
+        ctx.globalAlpha = 1;
+        // opaska w kolorze kubka
+        ctx.fillStyle = col;
+        ctx.fillRect(-30, 4, 60, 11);
+        // odblask
+        ctx.fillStyle = "rgba(255,255,255,0.45)";
+        ctx.fillRect(-13, -22, 4, 40);
+      }
       ctx.restore();
 
       // obrys i rant
@@ -482,7 +631,23 @@
       ctx.stroke();
       ctx.fillStyle = col;
       ctx.beginPath();
-      if (ctx.roundRect) ctx.roundRect(-22, -28, 44, 4, 2); else ctx.rect(-22, -28, 44, 4);
+      if (shape === "bottle") {
+        if (ctx.roundRect) ctx.roundRect(-8, -36, 16, 8, 2); else ctx.rect(-8, -36, 16, 8); // nakrętka
+      } else if (shape === "bowl") {
+        if (ctx.roundRect) ctx.roundRect(-27, -9, 54, 4, 2); else ctx.rect(-27, -9, 54, 4);
+      } else if (shape === "can") {
+        ctx.fillStyle = "#c9ccd1"; // wieczko z otwieraczem
+        if (ctx.roundRect) ctx.roundRect(-14, -28, 28, 4, 2); else ctx.rect(-14, -28, 28, 4);
+        ctx.fill();
+        ctx.strokeStyle = "#9aa0a8";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(4, -30, 5, 2.4, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+      } else {
+        if (ctx.roundRect) ctx.roundRect(-22, -28, 44, 4, 2); else ctx.rect(-22, -28, 44, 4);
+      }
       ctx.fill();
       drawSkinOn(tier, col);
 
@@ -512,6 +677,14 @@
       ctx.fillText(str, x, y);
     }
 
+    /* ciemna obwódka pod napisem (tylko tła z halo, np. zmierzch w kulisach) */
+    function halo(str, x, y, color) {
+      ctx.lineWidth = 4;
+      ctx.lineJoin = "round";
+      ctx.strokeStyle = color;
+      ctx.strokeText(str, x, y);
+    }
+
     function panel(x, y, w, h) {
       ctx.fillStyle = "rgba(255, 253, 247, 0.94)";
       ctx.strokeStyle = "rgba(31, 42, 27, 0.15)";
@@ -522,7 +695,7 @@
       ctx.stroke();
     }
 
-    function drawHUD() {
+    function drawHUD(th) {
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       if (state === "play") {
@@ -533,12 +706,14 @@
         var pulse = 0.6 + 0.4 * Math.sin(time * 4);
         ctx.globalAlpha = pulse;
         ctx.font = "600 18px Inter, system-ui, sans-serif";
-        ctx.fillStyle = "#1f2a1b";
+        ctx.fillStyle = th.ink;
+        if (th.halo) halo(text("game.start"), W / 2, H * 0.42 + 70, th.halo);
         ctx.fillText(text("game.start"), W / 2, H * 0.42 + 70);
         ctx.globalAlpha = 1;
         if (best > 0) {
           ctx.font = "500 15px Inter, system-ui, sans-serif";
-          ctx.fillStyle = "#4b5745";
+          ctx.fillStyle = th.soft;
+          if (th.halo) halo(text("game.best") + ": " + best, W / 2, H * 0.42 + 98, th.halo);
           ctx.fillText(text("game.best") + ": " + best, W / 2, H * 0.42 + 98);
         }
       }
@@ -576,14 +751,23 @@
       }
     }
 
+    function readLook() {
+      var l = lookFn ? (lookFn() || {}) : {};
+      look.theme = THEMES[l.theme] ? l.theme : "day";
+      look.shape = SHAPES[l.shape] ? l.shape : "cup";
+      look.color = /^#[0-9a-f]{6}$/i.test(l.color || "") ? l.color : null;
+    }
+
     function render() {
+      if (lookFn) readLook();
+      var th = THEMES[look.theme];
       ctx.setTransform(scale, 0, 0, scale, 0, 0);
-      drawBackground();
+      drawBackground(th);
       drawPipes();
-      drawGround();
+      drawGround(th);
       drawParticles();
       drawCup();
-      drawHUD();
+      drawHUD(th);
     }
 
     /* ---------- pętla ---------- */
@@ -637,5 +821,5 @@
     };
   }
 
-  window.MatchaFlap = { start: start, TUNING: TUNING };
+  window.MatchaFlap = { start: start, TUNING: TUNING, THEMES: THEMES };
 })();

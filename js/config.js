@@ -1,6 +1,6 @@
 /* ==========================================================
    Match(a) Makers - USTAWIENIA STRONY
-   Tu zmieniasz daty, godziny, linki, ranking i wyniki głosowania.
+   Tu zmieniasz daty, godziny, miejsce, linki, ranking i duel.
    (Przy zmianie dat popraw też plik matcha-makers.ics, patrz niżej.)
    Godziny są w czasie polskim (zima = UTC+01:00).
    ========================================================== */
@@ -19,12 +19,12 @@ window.MM_CONFIG = {
 
   // Miejsce: pełna nazwa (stopka, FAQ, kalendarz) i krótka (bąbelek na stronie głównej)
   place: {
-    en: "Students' Room (Pokój Studencki), Faculty of Physics, University of Warsaw",
-    pl: "Pokój Studencki, Wydział Fizyki Uniwersytetu Warszawskiego"
+    en: "Student Club (Klub Studenta), Faculty of Physics, University of Warsaw",
+    pl: "Klub Studenta, Wydział Fizyki Uniwersytetu Warszawskiego"
   },
   placeShort: {
-    en: "Students' Room · Physics UW",
-    pl: "Pokój Studencki · Fizyka UW"
+    en: "Student Club · Physics UW",
+    pl: "Klub Studenta · Fizyka UW"
   },
   address: "ul. Pasteura 5, Warszawa",
   mapUrl: "https://www.openstreetmap.org/search?query=Pasteura%205%20Warszawa",
@@ -50,17 +50,5 @@ window.MM_CONFIG = {
     storageBucket: "match-a-makers-duel.firebasestorage.app",
     messagingSenderId: "805986901198",
     appId: "1:805986901198:web:d7d61cf5d60508a528c49f"
-  },
-
-  // Sukienka: link do oryginalnego zdjęcia (autorka: Cecilia Bleasdale) i ewentualne
-  // własne zdjęcie na stronie, np. "img/dress.jpg". Zostaw "", żeby pokazać nasz rysunek.
-  dressPhotoUrl: "https://en.wikipedia.org/wiki/The_dress",
-  dressImage: "",
-
-  // Sukienka: kiedy strona sama pokaże odsłonięcie (środek drugiego dnia).
-  dressRevealAt: "2026-12-16T12:30:00+01:00",
-
-  // Wyniki głosowania na sukienkę z wydarzenia. Wpisz liczby po liczeniu.
-  // Zostaw null, dopóki nie ma wyników.
-  dressResults: { blueBlack: null, whiteGold: null }
+  }
 };
