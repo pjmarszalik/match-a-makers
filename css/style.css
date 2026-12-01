@@ -719,6 +719,7 @@ a.chip:hover { border-color: var(--matcha); color: var(--ink); }
 .nick-msg:empty { min-height: 0; margin-top: -10px; } /* nie display:none, bo czytnik ekranu musi widzieć to pole */
 .nick-msg.bad { color: #b2452e; }
 .nick-msg.warn { color: #7a5a12; }
+.nick-msg.ok { color: var(--matcha-deep); font-weight: 600; }
 .link-btn {
   justify-self: start;
   background: none;

@@ -117,7 +117,7 @@
   /* ---------- tryb ?demo=1: udawany arkusz w pamięci przeglądarki ---------- */
   var Demo = (function () {
     var KEY = "mm-demo-ninja-board";
-    var SEED = [["Kasia", 84], ["Tomek", 61], ["Ania", 55], ["Ola z fizyki", 43], ["Bartek", 38], ["Zuzia", 30],
+    var SEED = [["Kasia", 84], ["Tomek", 61], ["Ania", 55], ["Ola", 43], ["Bartek", 38], ["Zuzia", 30],
       ["Michał", 26], ["Wiktoria", 21], ["Kuba", 17], ["Natalia", 12], ["Paweł", 9], ["Iga", 5], ["Staś", 2]];
     var mem = null;
 
@@ -129,8 +129,15 @@
       return mem;
     }
     function store() { try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) { /* zostaje w pamięci */ } }
+    /* nicki usunięte hasłem (MM_KULISY.remove w trybie demo): wspólna lista dla obu gier */
+    function banned() {
+      var b = null;
+      try { b = JSON.parse(localStorage.getItem("mm-demo-banned")); } catch (e) { b = null; }
+      return Array.isArray(b) ? b : [];
+    }
     function answer(extra) {
-      var all = rows().slice().sort(function (a, b) { return b.score - a.score || a.at - b.at; });
+      var gone = banned();
+      var all = rows().filter(function (x) { return gone.indexOf(key(x.name)) < 0; }).sort(function (a, b) { return b.score - a.score || a.at - b.at; });
       var d = { ok: true, game: GAME, top: all.map(function (x) { return { name: x.name, score: x.score }; }), total: all.length };
       for (var k in extra) d[k] = extra[k];
       return d;
@@ -152,6 +159,8 @@
       }
       return m[k] === String(code) ? "ok" : "bad";
     }
+    window.MM_DEMO_SEEDS = window.MM_DEMO_SEEDS || {};
+    window.MM_DEMO_SEEDS["ninja"] = function () { return SEED.map(function (r) { return { name: r[0], score: r[1] }; }); };
     function later(fn) {
       return new Promise(function (resolve) { setTimeout(resolve, 350); }).then(fn);
     }
@@ -163,6 +172,7 @@
           if (cleanName(name) && pinState(name, code, true) === "bad") throw fail("pin");
           var n = cleanName(name), s = Math.floor(Number(score)), sec = Number(duration) || 0;
           if (!n) throw fail("name");
+          if (banned().indexOf(key(n)) >= 0) throw fail("banned");
           if (!isFinite(s) || s < 1 || s > MAX_SCORE) throw fail("score");
           if (tooFast(s, sec)) throw fail("too fast");
           var list = rows(), k = key(n), cur = null, saved = false, maxAt = 0;

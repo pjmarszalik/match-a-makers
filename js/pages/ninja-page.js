@@ -364,18 +364,43 @@ document.addEventListener("DOMContentLoaded", function () {
 
   function blurOnTouch() { if (!fine) input.blur(); } // telefon: chowa klawiaturę, żeby było widać komunikat
 
+  /* hasło do usuwania + nick (np. „hasło-Bartek”): arkusz ukrywa ten nick w rankingu Flap i Ninja.
+     Nic nie zostaje zapisane jako nick ani wynik; okienko zostaje otwarte (można usunąć kolejny nick). */
+  function removeNick(rm) {
+    // samo hasło bez nicku: zwykły komunikat o złym nicku (nie zdradza, że to hasło)
+    if (!rm.nick) { setMsg("game.nickRefused", null, "bad"); blurOnTouch(); return; }
+    var no = panelNo;
+    playBtn.disabled = true;
+    setMsg("remove.busy");
+    MM_KULISY.remove(rm.key, rm.nick).then(function (r) {
+      if (no !== panelNo) return;
+      playBtn.disabled = false;
+      if (r.status === "ok") {
+        input.value = "";
+        input.maxLength = B.maxName;
+        setMsg(r.found.length ? "remove.done" : "remove.doneNotFound", { name: "\u2068" + r.name + "\u2069" }, "ok");
+        Promise.resolve(loading).catch(function () {}).then(function () { refresh(); }); // świeży ranking już bez tego nicku
+        return;
+      }
+      setMsg(r.status === "key" ? "remove.keyBad" : r.status === "old" ? "remove.oldScript" : r.status === "name" ? "game.nickBad" : "remove.offline", null, "bad");
+      blurOnTouch();
+    });
+  }
+
   var hashing = false;
   function choose() {
     if (hashing) return;
     // długi nick może być hasłem kulis: pierwsze sprawdzenie trwa chwilę, więc najpierw widać „Sprawdzam…”
     if (window.MM_KULISY && MM_KULISY.slowCheck && MM_KULISY.slowCheck(input.value)) {
       hashing = true; playBtn.disabled = true; setMsg("game.pinChecking");
-      setTimeout(function () { MM_KULISY.parse(input.value); hashing = false; playBtn.disabled = false; setMsg(null); choose(); }, 40);
+      setTimeout(function () { (MM_KULISY.warm || MM_KULISY.parse)(input.value); hashing = false; playBtn.disabled = false; setMsg(null); choose(); }, 40);
       return;
     }
     // hasło kulis (tryb organizatorów jest tylko we Flapie) nigdy nie trafia do rankingu Ninja
     var kp = window.MM_KULISY ? MM_KULISY.parse(input.value) : null;
     if (kp) { setMsg("kulisy.onlyFlap", null, "bad"); blurOnTouch(); return; }
+    var rm = window.MM_KULISY && MM_KULISY.parseRemove ? MM_KULISY.parseRemove(input.value) : null;
+    if (rm) { removeNick(rm); return; }
     var name = B.cleanName(input.value);
     if (!name) { setMsg("game.nickBad", null, "bad"); blurOnTouch(); return; }
     var code = String(pinIn.value || "").trim();
@@ -452,7 +477,13 @@ document.addEventListener("DOMContentLoaded", function () {
     if (v !== pinIn.value) pinIn.value = v;
     if (msg && !playBtn.disabled) setMsg(null);
   });
-  input.addEventListener("input", function () {
+  input.addEventListener("input", function (e) {
+    // zwykły nick: najwyżej 30 znaków; dopiero z hasłem do usuwania na początku można wpisać dłużej (do 64 znaków)
+    if (B && window.MM_KULISY && MM_KULISY.parseRemove) {
+      var v = input.value, special = v.length >= B.maxName && !!MM_KULISY.parseRemove(v);
+      input.maxLength = special ? 64 : B.maxName;
+      if (!special && v.length > B.maxName && !(e && e.isComposing)) input.value = v.slice(0, B.maxName);
+    }
     if (warned) { warned = ""; setI18n(playBtn, "game.play"); }
     if (msg && !playBtn.disabled) setMsg(null);
   });

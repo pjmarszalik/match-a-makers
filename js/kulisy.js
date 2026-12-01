@@ -40,6 +40,19 @@
    Po zmianie hasła każdy organizator wchodzi do kulis od nowa.
 
    Test bez arkusza: gra.html?demo=1 (ranking kulis zostaje w przeglądarce).
+
+   USUWANIE NICKU Z RANKINGU (od v8, 30.11.2026)
+   W okienku nicku (Flap albo Ninja) wpisz drugie hasło, a zaraz po nim nick
+   do usunięcia, np. „hasło-Bartek”. Strona nic nie zapisuje jako nick ani
+   wynik, tylko prosi arkusz o ukrycie tego nicku w obu rankingach (Flap
+   i Ninja). Arkusz dopisuje wtedy wiersz z nickiem i x w kolumnie E, więc
+   nick znika i już nie wraca. Cofnięcie: usuń w arkuszu ten wiersz
+   (w kolumnie F ma dopisek „usunięty hasłem z gry”).
+   Hasło działa tak samo jak hasło kulis: strona zna tylko skrót (RM_HASH),
+   a prawdziwe hasło jest tylko w skrypcie arkusza (USUN_KEY).
+   Zmiana hasła: USUN_KEY w skrypcie (same litery, co najmniej 8) i nowa
+   wersja wdrożenia; tu RM_HASH = MM_KULISY.hashOfRemove("litery")
+   i RM_LETTERS = liczba liter.
    ========================================================== */
 
 (function () {
@@ -50,6 +63,11 @@
   var ROUNDS = 5000;         // tyle razy liczymy SHA-256 (ok. 0,1 s na komputerze, do 0,4 s na wolnym telefonie)
   var CHECK = "match(a)-makers/kulisy/check"; // HASH = SHA-256(CHECK + ":" + przepustka)
   var MAX_NAME = 30;         // tyle samo co w rankingu publicznym
+  // usuwanie nicku z rankingu (hasło z nickiem do usunięcia)
+  var RM_HASH = "c06909c329a6aadcdde342f6a31ad75f26bab07a3894f3f43a83c27588f931aa";  // MM_KULISY.hashOfRemove(litery hasła)
+  var RM_LETTERS = 10;       // tyle liter ma to hasło
+  var RM_SALT = "match(a)-makers/usun/pass";
+  var RM_CHECK = "match(a)-makers/usun/check";
   var demo = /[?&]demo=1(&|$)/.test(location.search);
   var P = demo ? "mm-demo-" : "mm-";
   var STATE = P + "kulisy";  // {nick, key = przepustka} w tej przeglądarce, dopóki ktoś nie opuści kulis
@@ -105,17 +123,22 @@
   /* skrót hasła: SHA-256 z solą powtórzone ROUNDS razy, żeby zgadywanie hasła
      (sprawdzanie po kolei ogromnej liczby możliwości) było bardzo powolne */
   var memo = Object.create(null);
-  function slowHash(text) {
-    var s = String(text);
-    if (memo[s]) return memo[s];
-    var h = sha256(SALT + ":" + s);
+  function slowHash(text, salt) {
+    var s = String(text), salt2 = salt || SALT, id = salt2 + "\n" + s;
+    if (memo[id]) return memo[id];
+    var h = sha256(salt2 + ":" + s);
     for (var r = 1; r < ROUNDS; r++) h = sha256(h + s);
-    return (memo[s] = h);
+    return (memo[id] = h);
   }
+  function known(letters, salt) { return !!memo[(salt || SALT) + "\n" + letters]; }
   /* przepustka z liter hasła (to ją zna arkusz) i sprawdzenie przepustki z HASH-em */
   function passOf(letters) { return slowHash(letters); }
   function isPass(p) { return typeof p === "string" && /^[0-9a-f]{64}$/.test(p) && sha256(CHECK + ":" + p) === HASH; }
   function hashOf(letters) { return sha256(CHECK + ":" + passOf(String(letters || "").toLowerCase().replace(/[^\p{L}]/gu, ""))); }
+  /* to samo dla hasła do usuwania nicków (inna sól, więc inna przepustka) */
+  function rmPassOf(letters) { return slowHash(letters, RM_SALT); }
+  function isRmPass(p) { return typeof p === "string" && /^[0-9a-f]{64}$/.test(p) && sha256(RM_CHECK + ":" + p) === RM_HASH; }
+  function hashOfRemove(letters) { return sha256(RM_CHECK + ":" + rmPassOf(String(letters || "").toLowerCase().replace(/[^\p{L}]/gu, ""))); }
 
   /* ---------- nick: te same zasady co w rankingu publicznym ---------- */
   function cleanName(s) {
@@ -133,9 +156,9 @@
      przecinki, cudzysłowy, cyfry) jest pomijane, więc ala-ma-kota-..., „Ala Ma Kota” ...
      i ala/ma/kota/... to to samo. Nick to reszta wpisu po ostatniej literze hasła.
      Hasła z literówką strona nie rozpozna; taki nick odrzuca arkusz (nearKey_ w skrypcie). */
-  function head(raw) { // pierwsze litery wpisu (tyle, ile ma hasło) i miejsce, gdzie się kończą
-    var s = String(raw || ""), letters = "", i = 0;
-    for (; i < s.length && letters.length < LETTERS; i++) {
+  function head(raw, n) { // pierwsze litery wpisu (n albo tyle, ile ma hasło) i miejsce, gdzie się kończą
+    var s = String(raw || ""), letters = "", i = 0, want = n || LETTERS;
+    for (; i < s.length && letters.length < want; i++) {
       var ch = s.charAt(i);
       if (/\p{L}/u.test(ch)) letters += ch.toLowerCase();
     }
@@ -148,10 +171,51 @@
     }
     return null;
   }
-  /* true, gdy parse(raw) policzy skrót pierwszy raz (to trwa chwilę, więc strona najpierw pokazuje, że sprawdza) */
+  /* hasło do usuwania + nick: {key: przepustka, nick} albo null. Nick może być pusty (wtedy strona prosi o nick). */
+  function parseRemove(raw) {
+    var h = head(raw, RM_LETTERS);
+    if (h.letters.length === RM_LETTERS && isRmPass(rmPassOf(h.letters))) {
+      return { key: rmPassOf(h.letters), nick: cleanName(h.text.slice(h.end).replace(/^[^\p{L}\p{N}]+/u, "")) };
+    }
+    return null;
+  }
+  /* true, gdy parse(raw) albo parseRemove(raw) policzy skrót pierwszy raz
+     (to trwa chwilę, więc strona najpierw pokazuje, że sprawdza); warm(raw) liczy oba */
   function slowCheck(raw) {
-    var h = head(raw);
-    return h.letters.length === LETTERS && !memo[h.letters];
+    var h = head(raw), r = head(raw, RM_LETTERS);
+    return (h.letters.length === LETTERS && !known(h.letters)) || (r.letters.length === RM_LETTERS && !known(r.letters, RM_SALT));
+  }
+  function warm(raw) { parse(raw); parseRemove(raw); }
+
+  /* prośba do arkusza: ukryj ten nick w rankingu Flap i Ninja.
+     Odpowiedź: {status: "ok", name, found: ["flap", "ninja"]} albo
+     {status: "key" (arkusz nie zna tego hasła) | "old" (stary skrypt) | "name" | "off" (brak internetu)} */
+  function remove(pass, name) {
+    var n = cleanName(name);
+    if (!n) return Promise.resolve({ status: "name" });
+    if (demo) return new Promise(function (resolve) { setTimeout(resolve, 300); }).then(function () { return demoRemove(n); });
+    if (!url()) return Promise.resolve({ status: "off" });
+    var body = JSON.stringify({ action: "remove", key: pass, name: n });
+    return withTimeout(fetch(url(), { method: "POST", body: body }).then(readJson), 15000).then(function (d) {
+      if (d && d.ok && d.removed) return { status: "ok", name: cleanName(d.name) || n, found: Array.isArray(d.found) ? d.found : [] };
+      if (d && d.ok === false && (d.error === "key" || d.error === "name")) return { status: d.error };
+      return { status: "old" }; // stary skrypt nie zna action "remove" (i niczego nie zapisał)
+    }, function () { return { status: "off" }; });
+  }
+  /* demo: lista ukrytych nicków wspólna dla obu gier (czytają ją js/leaderboard.js i js/ninja-board.js) */
+  function demoRemove(n) {
+    var k = key(n), list = [], found = [];
+    try { list = JSON.parse(localStorage.getItem("mm-demo-banned")) || []; } catch (e) { list = []; }
+    [["flap", "mm-demo-board"], ["ninja", "mm-demo-ninja-board"]].forEach(function (g) {
+      var rows = null;
+      try { rows = JSON.parse(localStorage.getItem(g[1])); } catch (e) { rows = null; }
+      var seed = window.MM_DEMO_SEEDS && MM_DEMO_SEEDS[g[0]];
+      if (!Array.isArray(rows)) rows = seed ? seed() : [];
+      rows.forEach(function (x) { if (key(x.name) === k) { found.push(g[0]); n = x.name; } });
+    });
+    if (list.indexOf(k) < 0) list.push(k);
+    try { localStorage.setItem("mm-demo-banned", JSON.stringify(list)); } catch (e) { /* nic */ }
+    return { status: "ok", name: n, found: found };
   }
 
   /* ---------- stan: kto jest w kulisach na tym urządzeniu ---------- */
@@ -376,6 +440,10 @@
     mountLook: mountLook,
     OPTIONS: OPTIONS,
     slowCheck: slowCheck,
-    hashOf: hashOf
+    warm: warm,
+    hashOf: hashOf,
+    parseRemove: parseRemove,
+    remove: remove,
+    hashOfRemove: hashOfRemove
   };
 })();

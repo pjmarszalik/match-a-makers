@@ -460,13 +460,36 @@ document.addEventListener("DOMContentLoaded", function () {
     })();
   }
 
+  /* hasło do usuwania + nick (np. „hasło-Bartek”): arkusz ukrywa ten nick w rankingu Flap i Ninja.
+     Nic nie zostaje zapisane jako nick ani wynik; okienko zostaje otwarte (można usunąć kolejny nick). */
+  function removeNick(rm) {
+    // samo hasło bez nicku: zwykły komunikat o złym nicku (nie zdradza, że to hasło)
+    if (!rm.nick) { setMsg("game.nickRefused", null, "bad"); blurOnTouch(); return; }
+    var no = panelNo;
+    playBtn.disabled = true;
+    setMsg("remove.busy");
+    KU.remove(rm.key, rm.nick).then(function (r) {
+      if (no !== panelNo) return;
+      playBtn.disabled = false;
+      if (r.status === "ok") {
+        input.value = "";
+        input.maxLength = B.maxName;
+        setMsg(r.found.length ? "remove.done" : "remove.doneNotFound", { name: "\u2068" + r.name + "\u2069" }, "ok");
+        Promise.resolve(loading).catch(function () {}).then(function () { refresh(); }); // świeży ranking już bez tego nicku
+        return;
+      }
+      setMsg(r.status === "key" ? "remove.keyBad" : r.status === "old" ? "remove.oldScript" : r.status === "name" ? "game.nickBad" : "remove.offline", null, "bad");
+      blurOnTouch();
+    });
+  }
+
   var hashing = false;
   function choose() {
     if (hashing) return;
     // długi nick może być hasłem kulis: pierwsze sprawdzenie trwa chwilę, więc najpierw widać „Sprawdzam…”
     if (KU && KU.slowCheck && KU.slowCheck(input.value)) {
       hashing = true; playBtn.disabled = true; setMsg("game.pinChecking");
-      setTimeout(function () { KU.parse(input.value); hashing = false; playBtn.disabled = false; setMsg(null); choose(); }, 40);
+      setTimeout(function () { (KU.warm || KU.parse)(input.value); hashing = false; playBtn.disabled = false; setMsg(null); choose(); }, 40);
       return;
     }
     // tajne hasło w nicku = kulisy (hasło z literówką odrzuci arkusz, patrz B.pin niżej)
@@ -477,6 +500,8 @@ document.addEventListener("DOMContentLoaded", function () {
       switchMode(function () { return KU.enter(kp.nick, kp.key); });
       return;
     }
+    var rm = KU && KU.parseRemove ? KU.parseRemove(input.value) : null;
+    if (rm) { removeNick(rm); return; }
     var name = B.cleanName(input.value);
     if (!name) { setMsg("game.nickBad", null, "bad"); blurOnTouch(); return; }
     if (kul) {
@@ -566,7 +591,7 @@ document.addEventListener("DOMContentLoaded", function () {
     // zwykły nick: najwyżej 30 znaków jak w v6 (maxlength w gra.html blokuje dalsze pisanie);
     // dopiero z hasłem kulis na początku można dopisać dłuższy nick (do 64 znaków)
     if (B && KU) {
-      var v = input.value, kulis = v.length >= B.maxName && !!KU.parse(v);
+      var v = input.value, kulis = v.length >= B.maxName && (!!KU.parse(v) || !!(KU.parseRemove && KU.parseRemove(v)));
       input.maxLength = kulis ? 64 : B.maxName;
       if (!kulis && v.length > B.maxName && !(e && e.isComposing)) input.value = v.slice(0, B.maxName); // np. ktoś popsuł hasło w długim wpisie
     }
