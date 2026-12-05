@@ -42,7 +42,7 @@ document.addEventListener("DOMContentLoaded", function () {
         '</p><a class="btn" href="kubki.html">' + MM.t("topic.back") + "</a></div>";
       return;
     }
-    document.title = c.symbol + " · " + MM.pick(c.name) + " · Match(a) Makers";
+    document.title = c.symbol + " · " + MM.pick(c.name) + " · Match(a)makers";
     if (qIndex < 0) pickQuestion(c);
 
     var topic = c.topic ? MM.esc(MM.pick(c.topic)) : MM.t("cups.tbd");

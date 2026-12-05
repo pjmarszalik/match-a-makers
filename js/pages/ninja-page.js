@@ -399,6 +399,8 @@ document.addEventListener("DOMContentLoaded", function () {
     // hasło kulis (tryb organizatorów jest tylko we Flapie) nigdy nie trafia do rankingu Ninja
     var kp = window.MM_KULISY ? MM_KULISY.parse(input.value) : null;
     if (kp) { setMsg("kulisy.onlyFlap", null, "bad"); blurOnTouch(); return; }
+    // hasło trybu z nicku (js/tryby.js) też działa tylko we Flapie i nie trafia do rankingu Ninja
+    if (window.MM_TRYBY && MM_TRYBY.parse(input.value)) { setMsg("tryb.onlyFlap", null, "bad"); blurOnTouch(); return; }
     var rm = window.MM_KULISY && MM_KULISY.parseRemove ? MM_KULISY.parseRemove(input.value) : null;
     if (rm) { removeNick(rm); return; }
     var name = B.cleanName(input.value);
@@ -480,7 +482,7 @@ document.addEventListener("DOMContentLoaded", function () {
   input.addEventListener("input", function (e) {
     // zwykły nick: najwyżej 30 znaków; dopiero z hasłem do usuwania na początku można wpisać dłużej (do 64 znaków)
     if (B && window.MM_KULISY && MM_KULISY.parseRemove) {
-      var v = input.value, special = v.length >= B.maxName && !!MM_KULISY.parseRemove(v);
+      var v = input.value, special = v.length >= B.maxName && (!!MM_KULISY.parseRemove(v) || !!(window.MM_TRYBY && MM_TRYBY.parse(v)));
       input.maxLength = special ? 64 : B.maxName;
       if (!special && v.length > B.maxName && !(e && e.isComposing)) input.value = v.slice(0, B.maxName);
     }
@@ -505,7 +507,7 @@ document.addEventListener("DOMContentLoaded", function () {
   frame.addEventListener("pointerdown", function (e) { if (e.target === canvas) askFirst(e); }, true);
 
   window.MM_GAME = MatchaNinja.start(canvas, {
-    colors: MM.cups().map(function (c) { return c.color; }),
+    colors: MM.gameColors(),
     text: function (k) { return MM.t(k); },
     loadBest: function () { return engineBest; },
     saveBest: function (v) {

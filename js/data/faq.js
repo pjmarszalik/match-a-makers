@@ -29,10 +29,10 @@ window.MM_FAQ = [
   },
   {
     q: { en: "What do the cup colours mean?", pl: "Co znaczą kolory kubków?" },
-    a: { en: "Each colour is a conversation topic. It's a bit like coloured wristbands at a club, but for talking, not dating. For now the cups are placeholders named after constants. We'll announce the topics soon.", pl: "Każdy kolor to inny temat. Trochę jak kolorowe opaski w klubie, tylko że tu chodzi o rozmowę, a nie o randki. Na razie kubki mają robocze nazwy od stałych. Tematy ogłosimy wkrótce." }
+    a: { en: "Each colour is a conversation topic. It's a bit like coloured wristbands at a club, but for talking, not dating. For now the cups are placeholders named after constants. We'll announce the topics soon.", pl: "Każdy kolor to inny temat. Trochę jak kolorowe opaski na imprezach, tylko że tu chodzi o rozmowę, a nie o randki. Na razie nazwaliśmy kubki roboczo od stałych. Tematy ogłosimy wkrótce." }
   },
   {
     q: { en: "Who is behind this?", pl: "Kto to organizuje?" },
-    a: { en: "Six physics students from the University of Warsaw. Match(a) Makers is our team project for the course Intellectual Property and Entrepreneurship with Team Project.", pl: "Sześcioro studentów fizyki z Uniwersytetu Warszawskiego. Match(a) Makers to nasz projekt zespołowy na przedmiot Intellectual Property and Entrepreneurship with Team Project." }
+    a: { en: "Five physics students from the University of Warsaw. Match(a)makers is our team project for the course Intellectual Property and Entrepreneurship with Team Project.", pl: "Pięcioro studentów fizyki z Uniwersytetu Warszawskiego. Match(a)makers to nasz projekt zespołowy na przedmiot Intellectual Property and Entrepreneurship with Team Project." }
   }
 ];

@@ -1,4 +1,4 @@
-/* Match(a) Makers - wspólny wygląd wszystkich podstron */
+/* Match(a)makers - wspólny wygląd wszystkich podstron */
 
 :root {
   --cream: #f7f2e6;
@@ -1302,3 +1302,194 @@ body.kulisy .board li.me .rank { color: var(--ink); }
 }
 .story p { margin: 0; }
 .story .source { margin-top: 12px !important; }
+
+/* ---------- Tryby z nicków we Flapie (js/tryby.js, od v9) ----------
+   body.tryb + body.tryb-ceo / tryb-hanna / tryb-gt. Pasek z nazwą trybu i przyciskiem „Powrót”,
+   zegar Gwatemali w rogu gry i kolory strony wokół gry. Zwykła gra nie ma tych klas. */
+.tryb-bar {
+  width: 100%;
+  max-width: 440px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 0 10px;
+  padding: 5px 5px 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--paper);
+}
+.tryb-tag { display: flex; align-items: center; gap: 9px; min-width: 0; margin: 0; line-height: 1.2; }
+.tryb-icon { display: grid; place-items: center; width: 30px; height: 30px; flex: none; border-radius: 50%; }
+.tryb-icon svg { width: 18px; height: 18px; display: block; }
+.tryb-tag-text { display: grid; min-width: 0; }
+.tryb-tag strong { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink); }
+.tryb-tag-text > span { font-size: 0.82rem; color: var(--ink-soft); }
+.btn.tryb-back { flex: none; gap: 6px; padding: 8px 15px; font-size: 0.92rem; line-height: 1.2; }
+.btn.tryb-back svg { width: 17px; height: 17px; flex: none; }
+.btn.tryb-back:focus-visible { outline: 3px solid var(--matcha); outline-offset: 3px; }
+/* miejsce na pasek trybu nad grą: ramka nadal mieści się w ekranie telefonu */
+body.tryb .game-frame { max-height: calc(100vh - 262px); max-height: calc(100svh - 262px); }
+body.tryb .record-bar.hidden + .game-frame { max-height: calc(100vh - 202px); max-height: calc(100svh - 202px); }
+@media (max-width: 420px) { .tryb-tag-text > span { display: none; } }
+@media (max-width: 380px) {
+  .tryb-bar { gap: 6px; }
+  .btn.tryb-back { padding: 8px 12px; font-size: 0.88rem; }
+}
+@media (min-width: 900px) {
+  body.tryb .game-wrap.has-board {
+    grid-template-areas:
+      "title  title"
+      "kbar   kbar"
+      "record record"
+      "frame  player"
+      "frame  help"
+      "frame  board";
+    grid-template-rows: auto auto auto auto auto 1fr;
+  }
+  body.tryb .game-wrap.has-board > .tryb-bar { grid-area: kbar; max-width: none; }
+}
+
+/* zegar w rogu gry (tryb gwatemalski): godzina w Gwatemali i różnica z Polską */
+.gt-clock {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 2;
+  pointer-events: none; /* stuknięcie przechodzi do gry */
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 11px 6px 9px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(29, 63, 122, 0.18);
+  box-shadow: 0 4px 12px rgba(29, 63, 122, 0.16);
+  color: #1c2b3c;
+  line-height: 1.1;
+}
+.gt-flag {
+  width: 21px;
+  height: 14px;
+  flex: none;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #4997d0 0 33.4%, #fff 33.4% 66.6%, #4997d0 66.6%);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.14);
+}
+.gt-txt { display: grid; }
+.gt-where { font-size: 0.62rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #33475c; }
+.gt-time { white-space: nowrap; }
+.gt-time b { font-family: var(--font-head); font-size: 1.15rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.gt-time small { margin-left: 5px; font-size: 0.72rem; font-weight: 600; color: #33475c; }
+.gt-colon { animation: gt-blink 1s steps(1) infinite; }
+@keyframes gt-blink { 50% { opacity: 0.2; } }
+
+/* tryb CEO: czarno-czerwona strona (te same zmienne, inne wartości) */
+html:has(body.tryb-ceo) { color-scheme: dark; }
+body.tryb-ceo {
+  color-scheme: dark;
+  --cream: #0b0b0e;
+  --cream-2: #1b1b21;
+  --paper: #141418;
+  --ink: #f2eeee;
+  --ink-soft: #b3aaac;
+  --matcha: #d62839;
+  --matcha-deep: #ff7a7a;
+  --matcha-light: #4a1219;
+  --foam: #26141a;
+  --line: #302a30;
+  --shadow: 0 12px 34px rgba(0, 0, 0, 0.5);
+}
+body.tryb-ceo .site-header { background: rgba(11, 11, 14, 0.94); border-bottom-color: #d62839; box-shadow: 0 6px 18px rgba(214, 40, 57, 0.18); }
+body.tryb-ceo .lang-toggle button.on { color: #fff; }
+body.tryb-ceo .btn:hover { background: #fff; color: #0b0b0e; }
+body.tryb-ceo .btn.green { color: #fff; }
+body.tryb-ceo .btn.green:hover { background: #ef3e50; color: #fff; }
+body.tryb-ceo .btn.ghost:hover { background: var(--ink); color: var(--cream); }
+body.tryb-ceo .game-frame { border-color: #3a1218; background: #050507; box-shadow: 0 16px 44px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(214, 40, 57, 0.25); }
+body.tryb-ceo .record-bar svg { color: #e0b453; }
+body.tryb-ceo .nick-panel { background: rgba(5, 5, 7, 0.6); }
+body.tryb-ceo .nick-card { border-color: #3a2a2e; }
+body.tryb-ceo .nick-row input { background: #0e0e12; border-color: var(--line); color: var(--ink); }
+body.tryb-ceo .nick-row input::placeholder { color: #8b8285; opacity: 1; }
+body.tryb-ceo .nick-row input:focus { border-color: var(--matcha); }
+body.tryb-ceo .nick-msg.bad, body.tryb-ceo .player-status.bad, body.tryb-ceo .frame-status.bad span { color: #ff8a7a; }
+body.tryb-ceo .nick-msg.warn { color: #f2c35b; }
+body.tryb-ceo .frame-status span { background: rgba(14, 14, 18, 0.92); border-color: rgba(242, 238, 238, 0.16); }
+body.tryb-ceo .board li.top1 .rank, body.tryb-ceo .board li.top2 .rank, body.tryb-ceo .board li.top3 .rank,
+body.tryb-ceo .board .podium .medal { color: #1f2a1b; }
+body.tryb-ceo .board > li[style] { background: linear-gradient(90deg, rgba(214, 40, 57, 0.2) var(--w), var(--paper) var(--w)); }
+body.tryb-ceo .board > li.me[style] { background: linear-gradient(90deg, rgba(214, 40, 57, 0.4) var(--w), var(--foam) var(--w)); }
+body.tryb-ceo .board li.me .rank { color: var(--ink); }
+.tryb-ceo .tryb-bar { border-left: 4px solid #d62839; background: linear-gradient(90deg, rgba(214, 40, 57, 0.26), rgba(214, 40, 57, 0) 70%), var(--paper); }
+.tryb-ceo .tryb-icon { background: #d62839; color: #fff; }
+.tryb-ceo .btn.tryb-back { background: #f2eeee; color: #0b0b0e; }
+body.tryb-ceo .btn.tryb-back:hover { background: #fff; color: #0b0b0e; }
+
+/* tryb Hanny: różowa strona jak plakat Hanny (falbanka pod menu, zielona ramka gry) */
+body.tryb-hanna {
+  --cream: #fdf0f4;
+  --cream-2: #f9dfe8;
+  --paper: #fffafc;
+  --ink: #3f2331;
+  --ink-soft: #7a5566;
+  --matcha: #c94379;
+  --matcha-deep: #9c2f5c;
+  --matcha-light: #f8c9da;
+  --foam: #fde4ee;
+  --line: #f0cbd8;
+  --shadow: 0 10px 30px rgba(168, 58, 102, 0.12);
+}
+body.tryb-hanna .site-header { background: rgba(253, 240, 244, 0.94); border-bottom-color: #f6a9c5; }
+body.tryb-hanna .site-header::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; top: 100%;
+  height: 9px;
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='9' viewBox='0 0 28 9'%3E%3Cpath d='M0 0H28V3Q21 9 14 3T0 3Z' fill='%23f6a9c5'/%3E%3C/svg%3E") 0 0 / 28px 9px repeat-x;
+}
+body.tryb-hanna .btn:hover { background: #6f9a55; color: #fff; }
+body.tryb-hanna .btn.green:hover { background: var(--matcha-deep); }
+body.tryb-hanna .btn.ghost:hover { background: var(--ink); color: var(--cream); }
+body.tryb-hanna .game-frame { border-color: #6f9a55; background: #fdf7f0; box-shadow: 0 12px 32px rgba(201, 67, 121, 0.18); }
+body.tryb-hanna .nick-panel { background: rgba(253, 240, 244, 0.6); }
+body.tryb-hanna .board > li[style] { background: linear-gradient(90deg, rgba(246, 169, 197, 0.38) var(--w), var(--paper) var(--w)); }
+.tryb-hanna .tryb-bar { border-left: 4px solid #f6a9c5; background: linear-gradient(90deg, rgba(246, 169, 197, 0.38), rgba(246, 169, 197, 0) 70%), var(--paper); }
+.tryb-hanna .tryb-icon { background: #f6a9c5; color: #fff; }
+.tryb-hanna .tryb-icon svg { fill: #fff; }
+.tryb-hanna .btn.tryb-back { background: #6f9a55; color: #fff; }
+body.tryb-hanna .btn.tryb-back:hover { background: #5b8443; color: #fff; }
+
+/* tryb gwatemalski: kolory flagi i pasek tkaniny pod menu */
+body.tryb-gt {
+  --cream: #f3f8fc;
+  --cream-2: #e1eef8;
+  --paper: #ffffff;
+  --ink: #1c2b3c;
+  --ink-soft: #4a5b6e;
+  --matcha: #1f6fb2;
+  --matcha-deep: #165489;
+  --matcha-light: #cfe4f5;
+  --foam: #e4f1fb;
+  --line: #d3e1ec;
+  --shadow: 0 10px 30px rgba(29, 63, 122, 0.12);
+}
+body.tryb-gt .site-header { background: rgba(243, 248, 252, 0.94); }
+body.tryb-gt .site-header::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; top: 100%;
+  height: 7px;
+  pointer-events: none;
+  background: linear-gradient(180deg, #d7263d 0 22%, #f4c20d 22% 40%, #0f8b80 40% 62%, #1d3f7a 62% 80%, #b5174d 80%);
+}
+body.tryb-gt .btn:hover { background: #16304f; color: #fff; }
+body.tryb-gt .btn.green:hover { background: var(--matcha-deep); }
+body.tryb-gt .btn.ghost:hover { background: var(--ink); color: var(--cream); }
+body.tryb-gt .game-frame { border-color: #c9dcea; background: #86cdf2; }
+body.tryb-gt .board > li[style] { background: linear-gradient(90deg, rgba(73, 151, 208, 0.2) var(--w), var(--paper) var(--w)); }
+.tryb-gt .tryb-bar { border-left: 4px solid #4997d0; background: linear-gradient(90deg, rgba(73, 151, 208, 0.2), rgba(73, 151, 208, 0) 70%), var(--paper); }
+.tryb-gt .tryb-icon { background: #1d3f7a; color: #f4c20d; }
+.tryb-gt .btn.tryb-back { background: #1d3f7a; color: #fff; }
+body.tryb-gt .btn.tryb-back:hover { background: #16304f; color: #fff; }

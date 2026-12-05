@@ -1,5 +1,5 @@
 /* ==========================================================
-   Match(a) Makers - PODZAKŁADKI W ZAKŁADCE GRA
+   Match(a)makers - PODZAKŁADKI W ZAKŁADCE GRA
    Przełącznik obok tytułu gry, np. Solo | Duel. Nową grę lub tryb
    dopisujesz jedną linijką w TABS (href = plik strony, text = klucz z i18n.js).
    Przełącznik pokazuje się dopiero, gdy włączone są co najmniej 2 zakładki.

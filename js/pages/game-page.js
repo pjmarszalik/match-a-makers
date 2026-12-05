@@ -6,9 +6,12 @@
    Samej gry (gra/flappy.js) ten plik nie zmienia.
    KULISY (js/kulisy.js): po wpisaniu tajnego hasła w nicku strona przechodzi w tryb organizatorów:
    osobny ranking, ciemniejszy wygląd, własny wybór skórki, kształtu, tła i koloru kubka,
-   bez PIN-u. „Opuść kulisy” wraca do zwykłej gry. */
+   bez PIN-u. „Opuść kulisy” wraca do zwykłej gry.
+   TRYBY Z NICKÓW (js/tryby.js, od v9): hasło trybu w nicku zmienia tylko wygląd gry i strony
+   (CEO, Hanna, Gwatemala z zegarem); wynik idzie do zwykłego rankingu. „Powrót” wyłącza tryb. */
 document.addEventListener("DOMContentLoaded", function () {
   var KU = window.MM_KULISY || null;
+  var TR = window.MM_TRYBY || null; // tryby z nicków (tylko wygląd)
   var kul = KU && window.MM_BOARD ? KU.active() : null; // kulisy: {nick, key} albo null (zwykła gra)
   var B = kul ? KU.board(kul.key) : window.MM_BOARD;
   var boardOn = !!(B && B.enabled());
@@ -37,6 +40,13 @@ document.addEventListener("DOMContentLoaded", function () {
   var kulBar = document.getElementById("kulisy-bar");
   var kulExit = document.getElementById("kulisy-exit");
   var lookForm = document.getElementById("kulisy-look");
+  var trybBar = document.getElementById("tryb-bar");
+  var trybIcon = document.getElementById("tryb-icon");
+  var trybName = document.getElementById("tryb-name");
+  var trybSub = document.getElementById("tryb-sub");
+  var trybBack = document.getElementById("tryb-back");
+  var gtClock = document.getElementById("gt-clock");
+  var gtTime = document.getElementById("gt-time");
   var boardTitle = document.getElementById("board-title");
   var playBtn = document.getElementById("play-btn");
   var nickMsg = document.getElementById("nick-msg");
@@ -359,6 +369,7 @@ document.addEventListener("DOMContentLoaded", function () {
     clearTimeout(idleTimer);
     deadAt = 0;
     panelOpen = true;
+    pendingMode = null;
     warned = "";
     input.value = nick;
     // komputer (wspólny laptop przy stoisku): PIN zawsze od nowa; telefon: podpowiedziany
@@ -384,6 +395,7 @@ document.addEventListener("DOMContentLoaded", function () {
   function closePanel() {
     panelNo++;
     panelOpen = false;
+    pendingMode = null;
     show(panel, false);
     var a = document.activeElement;
     if (a && a !== document.body && panel.contains(a) && a.blur) a.blur();
@@ -497,11 +509,14 @@ document.addEventListener("DOMContentLoaded", function () {
     if (kp) {
       if (!kp.nick) { setMsg("kulisy.nickMissing", null, "bad"); blurOnTouch(); return; }
       if (kul && kp.key === kul.key && B.key(kp.nick) === myKey()) { setMsg(null); closePanel(); renderAll(); return; }
-      switchMode(function () { return KU.enter(kp.nick, kp.key); });
+      switchMode(function () { if (TR) TR.set(null); return KU.enter(kp.nick, kp.key); });
       return;
     }
     var rm = KU && KU.parseRemove ? KU.parseRemove(input.value) : null;
     if (rm) { removeNick(rm); return; }
+    // hasło trybu (js/tryby.js): wygląd CEO, Hanny albo Gwatemali
+    var tp = TR ? TR.parse(input.value) : null;
+    if (tp) { chooseMode(tp); return; }
     var name = B.cleanName(input.value);
     if (!name) { setMsg("game.nickBad", null, "bad"); blurOnTouch(); return; }
     if (kul) {
@@ -554,6 +569,7 @@ document.addEventListener("DOMContentLoaded", function () {
     if (i >= 0) name = board[i].name; // zostaje pisownia z rankingu (Bartek, nie bartek)
     nick = name;
     MM.save(P + "nick", name);
+    syncMode();
     // rekord w samej grze ma należeć do tego nicku, a gra wczytuje go tylko na starcie strony
     if (changed && localBest(name) !== engineBest && MM.load(P + "nick", "") === name) { reloadSoon(); return; }
     setMsg(null);
@@ -591,7 +607,7 @@ document.addEventListener("DOMContentLoaded", function () {
     // zwykły nick: najwyżej 30 znaków jak w v6 (maxlength w gra.html blokuje dalsze pisanie);
     // dopiero z hasłem kulis na początku można dopisać dłuższy nick (do 64 znaków)
     if (B && KU) {
-      var v = input.value, kulis = v.length >= B.maxName && (!!KU.parse(v) || !!(KU.parseRemove && KU.parseRemove(v)));
+      var v = input.value, kulis = v.length >= B.maxName && (!!(TR && TR.parse(v)) || !!KU.parse(v) || !!(KU.parseRemove && KU.parseRemove(v)));
       input.maxLength = kulis ? 64 : B.maxName;
       if (!kulis && v.length > B.maxName && !(e && e.isComposing)) input.value = v.slice(0, B.maxName); // np. ktoś popsuł hasło w długim wpisie
     }
@@ -618,7 +634,7 @@ document.addEventListener("DOMContentLoaded", function () {
       if (!space || typing || (tag === "BUTTON" && t.form)) return; // tych klawiszy gra i tak nie bierze
       var r = frame.getBoundingClientRect();
       var seen = Math.min(r.bottom, window.innerHeight) - Math.max(r.top, 0);
-      if (seen < r.height * 0.4 || t === moreBtn || t === changeBtn || t === kulExit) { e.stopImmediatePropagation(); return; }
+      if (seen < r.height * 0.4 || t === moreBtn || t === changeBtn || t === kulExit || t === trybBack) { e.stopImmediatePropagation(); return; }
       if (!e.repeat) askFirst(e);
       return;
     }
@@ -635,6 +651,89 @@ document.addEventListener("DOMContentLoaded", function () {
 
   // klik w grę po przerwie: najpierw „Kto gra teraz?” (ten klik nie dochodzi do gry)
   frame.addEventListener("pointerdown", function (e) { if (e.target === canvas) askFirst(e); }, true);
+
+  /* ---------- tryby z nicków (js/tryby.js): wygląd gry i strony, pasek „Powrót”, zegar ---------- */
+  var mode = null;           // włączony tryb: "ceo", "hanna", "gt" albo null (zwykły wygląd)
+  var pendingMode = null;    // hasło trybu z nickiem: {mode} zmienia wygląd dopiero po zapisaniu nicku
+  var clockTimer = 0;
+  var modeLooks = {};
+  if (TR) TR.NAMES.forEach(function (n) { modeLooks[n] = { theme: n, shape: "cup", color: null }; });
+  var metaTag = document.querySelector('meta[name="theme-color"]');
+  var metaBase = metaTag ? metaTag.getAttribute("content") : "";
+  function modeNow() { return TR && boardOn && !kul ? TR.get(myKey()) : null; }
+  function applyMode(m) {
+    if (!TR) return;
+    mode = m || null;
+    TR.NAMES.forEach(function (n) { document.body.classList.toggle("tryb-" + n, mode === n); });
+    document.body.classList.toggle("tryb", !!mode);
+    show(trybBar, !!mode);
+    if (mode) {
+      setHTML(trybIcon, '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + TR.ICONS[mode] + "</svg>");
+      setI18n(trybName, "tryb." + mode);
+      setI18n(trybSub, "tryb." + mode + "Sub");
+    }
+    if (metaTag && !kul) metaTag.setAttribute("content", mode ? TR.MODES[mode].meta : metaBase); // pasek przeglądarki w telefonie
+    if (window.MM_GAME) MM_GAME.setColors(mode ? TR.MODES[mode].colors : MM.gameColors());
+    clearInterval(clockTimer);
+    show(gtClock, mode === "gt");
+    if (mode === "gt") { tick(); clockTimer = setInterval(tick, 1000); }
+  }
+  /* zegar w rogu gry: godzina w Gwatemali i różnica z Polską */
+  function tick() {
+    var c = TR.gtClock();
+    setHTML(gtTime, "<b>" + (c.h < 10 ? "0" : "") + c.h + '<span class="gt-colon">:</span>' + (c.m < 10 ? "0" : "") + c.m +
+      "</b><small>\u2212" + c.behind + " h</small>");
+    var title = MM.tf("tryb.gtTitle", { h: c.behind });
+    if (gtClock.title !== title) gtClock.title = title;
+  }
+  /* po zapisaniu nicku: hasło z tego okienka włącza albo wyłącza tryb dla tego nicku,
+     tryb bez nicku (samo hasło przed pierwszym nickiem) przechodzi na ten nick,
+     a inny nick bez hasła (np. kolejna osoba przy stoisku) kończy tryb poprzedniej osoby */
+  function syncMode() {
+    if (!TR) return;
+    var st = TR.state(), k = myKey(), want;
+    if (pendingMode) want = pendingMode.mode;
+    else if (st && !st.n) want = st.m;
+    else if (st && st.n !== k) want = null;
+    else want = st ? st.m : mode; // bez zmian (bez pamięci przeglądarki tryb trwa do odświeżenia strony)
+    pendingMode = null;
+    TR.set(want, k);
+    applyMode(want);
+  }
+  /* hasło trybu w okienku nicku. Samo hasło przełącza tryb od razu (dla obecnego nicku).
+     Hasło z nickiem włącza tryb dla tego nicku albo go wyłącza, gdy ten tryb jest już
+     włączony dla tego samego nicku; nick wybiera się dalej jak zwykle (PIN, „To ja”). */
+  function chooseMode(tp) {
+    var name = B.cleanName(tp.nick);
+    if (kul) {
+      // w kulisach trybów nie ma: hasło trybu wraca do zwykłej gry, już w tym trybie (nick czeka na PIN)
+      switchMode(function () {
+        if (!TR.set(tp.mode, name ? B.key(name) : "")) return false;
+        KU.leave();
+        if (name) try { sessionStorage.setItem(P + "nick-prefill", name); } catch (e) { /* bez pamięci */ }
+      }, null, true);
+      return;
+    }
+    var next = mode === tp.mode && (!name || B.key(name) === myKey()) ? null : tp.mode;
+    if (!name) {
+      TR.set(next, nick ? myKey() : ""); // bez pamięci przeglądarki tryb działa do odświeżenia strony
+      applyMode(next);
+      if (nick) { setMsg(null); closePanel(); renderAll(); return; }
+      input.value = "";
+      setMsg("tryb.ready", null, "ok");
+      try { input.focus(); } catch (e) { /* nic */ }
+      return;
+    }
+    pendingMode = { mode: next };
+    input.value = name;
+    choose();
+  }
+  if (trybBack) trybBack.addEventListener("click", function () {
+    if (TR) TR.set(null);
+    pendingMode = null;
+    applyMode(null);
+    armIdle();
+  });
 
   /* ---------- kulisy: wygląd, przycisk wyjścia ---------- */
   var look = kul ? KU.loadLook(nick) : null;
@@ -664,14 +763,16 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   }
 
+  applyMode(modeNow());
   window.MM_GAME = MatchaFlap.start(canvas, {
-    colors: MM.cups().map(function (c) { return c.color; }),
+    colors: mode ? TR.MODES[mode].colors : MM.gameColors(),
     text: function (k) { return MM.t(k); },
     loadBest: function () { return engineBest; },
     // skórka kubka wynika z rekordu: 0-10 podstawowa, 11-20 poziom 1, 21-30 poziom 2 ... (najwyżej 5);
     // w kulisach można ją wybrać samemu
     skin: function () { return look && look.skin !== "auto" ? +look.skin : skinFor(personalBest()); },
-    look: kul ? function () { return look; } : undefined,
+    // kulisy: wybrany wygląd; tryb z nicku: jego tło; zwykła gra: null = wygląd jak zawsze
+    look: kul ? function () { return look; } : TR ? function () { return mode ? modeLooks[mode] : null; } : undefined,
     saveBest: function (v) {
       engineBest = v;
       if (!boardOn) MM.save("mm-flap-best", String(v));

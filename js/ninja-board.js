@@ -1,5 +1,5 @@
 /* ==========================================================
-   Match(a) Makers - RANKING MATCHA NINJA (klient)
+   Match(a)makers - RANKING MATCHA NINJA (klient)
    Kopia js/leaderboard.js (ranking Flappy) dla drugiej gry, żeby rankingu
    Flappy nic tu nie zmieniało. Ten sam adres Apps Script (leaderboardUrl
    w js/config.js), ale z dopiskiem game=ninja: wyniki idą do zakładki "Ninja".

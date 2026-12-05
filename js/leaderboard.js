@@ -1,5 +1,5 @@
 /* ==========================================================
-   Match(a) Makers - RANKING GRY (klient)
+   Match(a)makers - RANKING GRY (klient)
    Rozmawia z arkuszem Google przez Apps Script.
    Adres aplikacji wpisujesz w js/config.js (leaderboardUrl).
    Bez adresu ranking po prostu się nie pokazuje.

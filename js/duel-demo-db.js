@@ -1,5 +1,5 @@
 /* ==========================================================
-   Match(a) Makers - UDAWANA BAZA DUELA (tylko duel.html?demo=1)
+   Match(a)makers - UDAWANA BAZA DUELA (tylko duel.html?demo=1)
    Mały kawałek Firebase Realtime Database, który trzyma dane w tej
    przeglądarce (localStorage). Dwie karty tej samej przeglądarki mogą
    zagrać duel bez internetu i bez Firebase, do testów.

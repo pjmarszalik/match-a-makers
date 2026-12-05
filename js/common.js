@@ -1,5 +1,5 @@
 /* ==========================================================
-   Match(a) Makers - WSPÓLNY SILNIK STRONY
+   Match(a)makers - WSPÓLNY SILNIK STRONY
    Menu, stopka, przełącznik języka, rysowanie kubków,
    daty i odliczanie. Zwykle nie trzeba tu nic zmieniać.
    ========================================================== */
@@ -203,6 +203,8 @@
     },
 
     cups: function () { return window.MM_CUPS || []; },
+    /* kolory kubka w grach (Flap, Ninja, duel): te same co od v6, niezależne od kolorów kubków na stronie */
+    gameColors: function () { return ["#e8a13a", "#3f8fd6", "#e2654a", "#8b62c2"]; },
     cupByKey: function (key) {
       return MM.cups().filter(function (c) { return c.key === key; })[0];
     }
@@ -234,7 +236,7 @@
     el.innerHTML =
       '<div class="wrap header-row">' +
       '<a class="logo" href="index.html">' + MM.cupSVG("#7a9a3a", "", "logo-cup", 0.75) +
-      '<span>Match<span class="paren">(a)</span> Makers</span></a>' +
+      '<span>Match<span class="paren">(a)</span>makers</span></a>' +
       '<nav class="nav" id="nav">' +
       NAV.map(function (n) {
         return '<a href="' + n[0] + '"' + (n[2] === page ? ' class="active" aria-current="page"' : "") +
@@ -271,7 +273,7 @@
       var mail = C.email ? '<a href="mailto:' + C.email + '">' + MM.t("footer.write") + "</a>" : "";
       el.innerHTML =
         '<div class="wrap footer-row">' +
-        "<div><strong>Match(a) Makers</strong><br>" + MM.esc(MM.pick(C.place)) + "<br>" + MM.esc(C.address) + "</div>" +
+        "<div><strong>Match(a)makers</strong><br>" + MM.esc(MM.pick(C.place)) + "<br>" + MM.esc(C.address) + "</div>" +
         '<div style="display:flex;flex-direction:column;gap:4px">' + insta + mail + "</div>" +
         '<div style="max-width:320px">' + MM.t("footer.project") + "</div>" +
         "</div>";

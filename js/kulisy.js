@@ -1,5 +1,5 @@
 /* ==========================================================
-   Match(a) Makers - KULISY (tryb dla organizatorów we Flapie)
+   Match(a)makers - KULISY (tryb dla organizatorów we Flapie)
 
    Jak wejść: w okienku nicku we Flapie wpisz tajne hasło (znają je
    organizatorzy), a zaraz po nim swój nick, np. „hasło-Piotr”. Liczą się
@@ -444,6 +444,7 @@
     hashOf: hashOf,
     parseRemove: parseRemove,
     remove: remove,
-    hashOfRemove: hashOfRemove
+    hashOfRemove: hashOfRemove,
+    sha256: sha256 // zwykły SHA-256 (używa go też js/tryby.js)
   };
 })();
