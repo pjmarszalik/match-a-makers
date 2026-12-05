@@ -1,5 +1,5 @@
 /* ==========================================================
-   Match(a)makers - KULISY (tryb dla organizatorów we Flapie)
+   match(a)makers - KULISY (tryb dla organizatorów we Flapie)
 
    Jak wejść: w okienku nicku we Flapie wpisz tajne hasło (znają je
    organizatorzy), a zaraz po nim swój nick, np. „hasło-Piotr”. Liczą się

@@ -1,5 +1,5 @@
 /* ==========================================================
-   Match(a)makers - DUEL NA ŻYWO (zakładka Gra → Duel)
+   match(a)makers - DUEL NA ŻYWO (zakładka Gra → Duel)
    Dwie osoby lecą w tej samej chwili przez identyczne bambusy i widzą się
    nawzajem (druga osoba = półprzezroczysty kubek). Wygrywa dłuższy lot.
 
@@ -528,7 +528,7 @@ document.addEventListener("DOMContentLoaded", function () {
     if (!D) return;
     var url = joinUrl(D.code);
     if (navigator.share) {
-      navigator.share({ title: "Match(a)makers", text: MM.t("duel.shareText"), url: url }).catch(function () {});
+      navigator.share({ title: "match(a)makers", text: MM.t("duel.shareText"), url: url }).catch(function () {});
       return;
     }
     if (navigator.clipboard && navigator.clipboard.writeText) {

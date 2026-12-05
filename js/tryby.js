@@ -1,5 +1,5 @@
 /* ==========================================================
-   Match(a)makers - TRYBY Z NICKÓW (Matcha Flap, od v9)
+   match(a)makers - TRYBY Z NICKÓW (Matcha Flap, od v9)
 
    Żart dla ekipy. W okienku nicku we Flapie wpisz hasło trybu, a zaraz
    po nim swój nick, np. „hasło-Piotr”, i dalej jak zwykle (PIN, Graj).

@@ -1,16 +1,16 @@
 BEGIN:VCALENDAR
 VERSION:2.0
-PRODID:-//Match(a)makers//Event//EN
+PRODID:-//match(a)makers//Event//EN
 CALSCALE:GREGORIAN
 METHOD:PUBLISH
-X-WR-CALNAME:Match(a)makers
+X-WR-CALNAME:match(a)makers
 BEGIN:VEVENT
 UID:match-a-makers-day1-2026@match-a-makers
 SEQUENCE:1
 DTSTAMP:20261204T190000Z
 DTSTART:20261216T100000Z
 DTEND:20261216T140000Z
-SUMMARY:Match(a)makers (day 1)
+SUMMARY:match(a)makers (day 1)
 LOCATION:Klub Studenta\, Wydział Fizyki UW\, ul. Pasteura 5\, Warszawa
 DESCRIPTION:A green break from your gray day. Matcha and conversations with new people.
 END:VEVENT
@@ -20,7 +20,7 @@ SEQUENCE:1
 DTSTAMP:20261204T190000Z
 DTSTART:20261217T100000Z
 DTEND:20261217T140000Z
-SUMMARY:Match(a)makers (day 2)
+SUMMARY:match(a)makers (day 2)
 LOCATION:Klub Studenta\, Wydział Fizyki UW\, ul. Pasteura 5\, Warszawa
 DESCRIPTION:A green break from your gray day. Matcha and conversations with new people.
 END:VEVENT

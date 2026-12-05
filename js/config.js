@@ -1,5 +1,5 @@
 /* ==========================================================
-   Match(a)makers - USTAWIENIA STRONY
+   match(a)makers - USTAWIENIA STRONY
    Tu zmieniasz daty, godziny, miejsce, linki, ranking i duel.
    (Przy zmianie dat popraw też plik matcha-makers.ics, patrz niżej.)
    Godziny są w czasie polskim (zima = UTC+01:00).
@@ -7,7 +7,7 @@
 
 window.MM_CONFIG = {
   // Nazwa wydarzenia (pokazywana w nagłówku i stopce)
-  name: "Match(a)makers",
+  name: "match(a)makers",
 
   // Dwa dni wydarzenia. Pierwszy = duże odliczanie, drugi = małe pod spodem.
   // UWAGA: jeśli zmienisz daty, zmień je też w pliku matcha-makers.ics.

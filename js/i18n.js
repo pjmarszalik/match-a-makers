@@ -1,5 +1,5 @@
 /* ==========================================================
-   Match(a)makers - TEKSTY STRONY (angielski + polski)
+   match(a)makers - TEKSTY STRONY (angielski + polski)
    Każdy tekst ma klucz. W HTML: <span data-i18n="klucz"></span>
    Żeby zmienić napis na stronie, zmień go tutaj w obu językach.
    ========================================================== */
@@ -51,7 +51,7 @@ window.MM_TEXT = {
     "home.tile.game": "Keep a cup of matcha in the air. Each point changes its colour.",
     "home.tile.faq": "Price, place and other practical things.",
     "home.aboutTitle": "About the project",
-    "home.about": "Match(a)makers is a team project by five physics students at the University of Warsaw, made for the course Intellectual Property and Entrepreneurship with Team Project. We're learning how to run a small business by actually running one.",
+    "home.about": "match(a)makers is a team project by five physics students at the University of Warsaw, made for the course Intellectual Property and Entrepreneurship with Team Project. We're learning how to run a small business by actually running one.",
 
     "placeholder": "placeholder",
 
@@ -335,7 +335,7 @@ window.MM_TEXT = {
     "home.tile.game": "Utrzymaj kubek matchy w powietrzu. Z każdym punktem zmienia kolor.",
     "home.tile.faq": "Cena, miejsce i inne praktyczne sprawy.",
     "home.aboutTitle": "O projekcie",
-    "home.about": "Jest nas pięcioro i studiujemy fizykę na Uniwersytecie Warszawskim. Match(a)makers to nasz projekt zespołowy na przedmiot Intellectual Property and Entrepreneurship with Team Project. Uczymy się prowadzić mały biznes, prowadząc własny.",
+    "home.about": "Jest nas pięcioro i studiujemy fizykę na Uniwersytecie Warszawskim. match(a)makers to nasz projekt zespołowy na przedmiot Intellectual Property and Entrepreneurship with Team Project. Uczymy się prowadzić mały biznes, prowadząc własny.",
 
     "placeholder": "wersja robocza",
 

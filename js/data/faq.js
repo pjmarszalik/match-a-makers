@@ -33,6 +33,6 @@ window.MM_FAQ = [
   },
   {
     q: { en: "Who is behind this?", pl: "Kto to organizuje?" },
-    a: { en: "Five physics students from the University of Warsaw. Match(a)makers is our team project for the course Intellectual Property and Entrepreneurship with Team Project.", pl: "Pięcioro studentów fizyki z Uniwersytetu Warszawskiego. Match(a)makers to nasz projekt zespołowy na przedmiot Intellectual Property and Entrepreneurship with Team Project." }
+    a: { en: "Five physics students from the University of Warsaw. match(a)makers is our team project for the course Intellectual Property and Entrepreneurship with Team Project.", pl: "Pięcioro studentów fizyki z Uniwersytetu Warszawskiego. match(a)makers to nasz projekt zespołowy na przedmiot Intellectual Property and Entrepreneurship with Team Project." }
   }
 ];
