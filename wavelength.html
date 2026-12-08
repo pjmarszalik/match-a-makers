@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wavelength · match(a)makers</title>
+<meta name="description" content="A green break from your gray day. Matcha and conversations with new people at the Student Club, Faculty of Physics, University of Warsaw.">
+<meta property="og:title" content="match(a)makers">
+<meta property="og:description" content="A green break from your gray day. Matcha and conversations with new people at the Student Club, Faculty of Physics, University of Warsaw.">
+<meta name="theme-color" content="#f7f2e6">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="wave" data-title="nav.wave">
+<header id="site-header"></header>
+<main>
+<!-- Podstrona Wavelength (od v10.1): gra dla kubka „gram w grę”.
+     Teksty zmieniasz w js/i18n.js, klucze wave.* (angielski i polski).
+     Kroki: wave.step1…wave.step4. Krok dopiszesz, kopiując jeden <li> poniżej. -->
+<section class="page-head">
+  <div class="wrap wrap-narrow">
+    <h1 data-i18n="wave.title"></h1>
+    <p class="lead" data-i18n="wave.lead"></p>
+  </div>
+</section>
+<section class="section" style="padding-top:8px">
+  <div class="wrap wrap-narrow wave">
+    <div class="card">
+      <h2 data-i18n="wave.howTitle"></h2>
+      <ol class="wave-steps">
+        <li><span class="who a" data-i18n="wave.personA"></span><p data-i18n="wave.step1"></p></li>
+        <li><span class="who b" data-i18n="wave.personB"></span><p data-i18n="wave.step2"></p></li>
+        <li><span class="who a" data-i18n="wave.personA"></span><p data-i18n="wave.step3"></p></li>
+        <li><span class="who b" data-i18n="wave.personB"></span><p data-i18n="wave.step4"></p></li>
+      </ol>
+    </div>
+  </div>
+</section>
+</main>
+<footer id="site-footer"></footer>
+<script src="js/config.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/common.js"></script>
+</body>
+</html>

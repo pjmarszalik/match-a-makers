@@ -1493,3 +1493,17 @@ body.tryb-gt .board > li[style] { background: linear-gradient(90deg, rgba(73, 15
 .tryb-gt .tryb-icon { background: #1d3f7a; color: #f4c20d; }
 .tryb-gt .btn.tryb-back { background: #1d3f7a; color: #fff; }
 body.tryb-gt .btn.tryb-back:hover { background: #16304f; color: #fff; }
+
+/* ---------- Wavelength (od v10) ---------- */
+.wave { display: grid; gap: 16px; }
+.wave .card h2 { font-size: 1.35rem; margin: 0 0 8px; }
+.wave .card p { margin: 0; }
+.wave-steps { list-style: none; counter-reset: st; margin: 6px 0 0; padding: 0; display: grid; gap: 14px; }
+.wave-steps li { counter-increment: st; position: relative; padding-left: 44px; }
+.wave-steps li::before { content: counter(st); position: absolute; left: 0; top: 0; width: 30px; height: 30px; border-radius: 50%;
+  background: var(--matcha); color: #fff; font-weight: 700; display: grid; place-items: center; font-size: 0.95rem; }
+.wave-steps .who { display: inline-block; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;
+  padding: 2px 8px; border-radius: 999px; margin: 4px 0 6px; }
+.wave-steps .who.a { background: #e3edc8; color: #3f5a17; }
+.wave-steps .who.b { background: #f3e4c6; color: #7a4f10; }
+.wave-steps p { margin: 0; }

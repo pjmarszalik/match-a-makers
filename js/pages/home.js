@@ -5,7 +5,7 @@ document.addEventListener("DOMContentLoaded", function () {
   var record = null; // {name, score} z rankingu gry, jeśli jest
 
   var ICONS = {
-    cups: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 5h14l-1.6 14.2a2 2 0 0 1-2 1.8H8.6a2 2 0 0 1-2-1.8z"/><path d="M5.6 10h12.8"/></svg>',
+    wave: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12c2-4.5 4-4.5 6 0s4 4.5 6 0 4-4.5 6 0c.6 1.3 1.2 2.2 2 2.6"/></svg>',
     quiz: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7"/><path d="M12 17h.01"/></svg>',
     matcha: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c-5 0-8-3.5-8-8 6 0 8 3 8 8z"/><path d="M12 21c5 0 8-3.5 8-8-6 0-8 3-8 8z"/><path d="M12 21V9"/><path d="M12 9c0-3 1.5-5 4-6"/></svg>',
     game: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="11" rx="4"/><path d="M8 11v3M6.5 12.5h3"/><path d="M15.5 12h.01M18 13.5h.01"/></svg>',
@@ -16,7 +16,7 @@ document.addEventListener("DOMContentLoaded", function () {
   };
 
   var TILES = [
-    ["kubki.html", "cups", "nav.cups", "home.tile.cups"],
+    ["wavelength.html", "wave", "nav.wave", "home.tile.wave"],
     ["quiz.html", "quiz", "nav.quiz", "home.tile.quiz"],
     ["matcha.html", "matcha", "nav.matcha", "home.tile.matcha"],
     ["gra.html", "game", "nav.game", "home.tile.game"],
@@ -52,9 +52,9 @@ document.addEventListener("DOMContentLoaded", function () {
     document.getElementById("cal-options").innerHTML = html;
   }
 
+  /* trzy kubki matchy obok tytułu (same zielenie, bez napisów) */
   function drawArt() {
-    var cups = MM.cups();
-    var pick = [cups[1], cups[0], cups[2]].filter(Boolean);
+    var pick = ["#5e8a3c", "#7a9a3a", "#9bb24a"];
     var pos = [
       "position:absolute;left:0;top:28%;width:42%;transform:rotate(-8deg)",
       "position:relative;width:52%;z-index:2",
@@ -63,7 +63,7 @@ document.addEventListener("DOMContentLoaded", function () {
     document.getElementById("hero-art").innerHTML =
       '<div class="hero-cups">' +
       pick.map(function (c, i) {
-        return '<div style="' + pos[i] + '">' + MM.cupSVG(c.color, c.symbol, "cup", 0.6 + i * 0.08).replace('class="cup"', 'class="cup" style="width:100%;height:auto"') + "</div>";
+        return '<div style="' + pos[i] + '">' + MM.cupSVG(c, "", "cup", 0.6 + i * 0.08).replace('class="cup"', 'class="cup" style="width:100%;height:auto"') + "</div>";
       }).join("") + "</div>";
   }
 

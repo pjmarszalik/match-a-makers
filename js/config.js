@@ -29,9 +29,7 @@ window.MM_CONFIG = {
   address: "ul. Pasteura 5, Warszawa",
   mapUrl: "https://www.openstreetmap.org/search?query=Pasteura%205%20Warszawa",
 
-  // Social media. Zostaw "" jeśli jeszcze nie ma konta, link się wtedy nie pokaże.
-  instagram: "",          // np. "https://www.instagram.com/matchamakers.uw/"
-  instagramHandle: "",    // np. "@matchamakers.uw"
+  // Adres e-mail w stopce. Zostaw "", wtedy stopka go nie pokazuje.
   email: "",              // np. "matchamakers@gmail.com"
 
   // Ranking w grze: adres aplikacji Apps Script (kończy się na /exec).

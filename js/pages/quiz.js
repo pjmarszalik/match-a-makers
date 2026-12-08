@@ -4,6 +4,8 @@ document.addEventListener("DOMContentLoaded", function () {
   var R = window.MM_QUIZ_RESULTS || {};
   var state = { step: -1, answers: [] }; // -1 = ekran startowy; answers[i] = numer odpowiedzi w pytaniu i
   var root = document.getElementById("quiz");
+  function all() { return window.MM_CUPS || []; }
+  function byKey(k) { return all().filter(function (c) { return c.key === k; })[0]; }
 
   /* punkty odpowiedzi od największych (stała za 2 punkty przed tą za 1);
      stary format { cup: "pi" } liczy się jak 1 punkt */
@@ -22,7 +24,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
   function result() {
     var score = {}, max = 0, key = null, i;
-    MM.cups().forEach(function (c) { score[c.key] = 0; });
+    all().forEach(function (c) { score[c.key] = 0; });
     for (i = 0; i < state.answers.length; i++) {
       if (!chosen(i)) continue;
       pointsOf(chosen(i)).forEach(function (x) { if (score.hasOwnProperty(x.key)) score[x.key] += x.p; });
@@ -33,7 +35,7 @@ document.addEventListener("DOMContentLoaded", function () {
       if (!chosen(i)) continue;
       pointsOf(chosen(i)).forEach(function (x) { if (key === null && score[x.key] === max) key = x.key; });
     }
-    return MM.cupByKey(key) || MM.cups()[0] || null;
+    return byKey(key) || all()[0] || null;
   }
 
   /* tekst bezpiecznie, a zapis e^(iπ) jako potęga */
@@ -45,7 +47,7 @@ document.addEventListener("DOMContentLoaded", function () {
     if (state.step === -1) {
       root.innerHTML =
         '<div class="quiz-cups">' +
-        MM.cups().map(function (c) { return MM.cupSVG(c.color, c.symbol, "cup").replace('class="cup"', 'class="cup" style="width:52px;height:59px"'); }).join("") +
+        all().map(function (c) { return MM.cupSVG(c.color, c.symbol, "cup").replace('class="cup"', 'class="cup" style="width:52px;height:59px"'); }).join("") +
         '</div><div style="text-align:center"><button class="btn green" type="button" id="go">' + MM.t("quiz.start") + "</button></div>";
       document.getElementById("go").addEventListener("click", function () { state.step = 0; state.answers = []; draw(); });
       return;
@@ -57,7 +59,7 @@ document.addEventListener("DOMContentLoaded", function () {
       MM.save("mm-quiz", c.key);
       var r = R[c.key] || {};
       var text = r.text || ((r.en || r.pl) ? r : null); // stary format: sam opis
-      var m = r.match ? MM.cupByKey(r.match) : null;
+      var m = r.match ? byKey(r.match) : null;
       root.innerHTML =
         '<span class="eyebrow">' + MM.t("quiz.result") + "</span>" +
         '<div class="result-cup">' + MM.cupSVG(c.color, c.symbol) +
@@ -69,8 +71,7 @@ document.addEventListener("DOMContentLoaded", function () {
           "<p><strong>" + MM.t("quiz.match") + " " + MM.esc(MM.pick(m.name)) + "</strong>" +
           (r.matchWhy ? '<span class="why">' + rich(MM.pick(r.matchWhy)) + "</span>" : "") + "</p></div>" : "") +
         '<div class="quiz-actions">' +
-        '<a class="btn green" href="temat.html?k=' + encodeURIComponent(c.key) + '">' + MM.t("quiz.seeCup") + "</a>" +
-        '<button class="btn ghost" type="button" id="again">' + MM.t("quiz.again") + "</button></div>";
+        '<button class="btn green" type="button" id="again">' + MM.t("quiz.again") + "</button></div>";
       document.getElementById("again").addEventListener("click", function () { state.step = 0; state.answers = []; draw(); });
       return;
     }

@@ -1,6 +1,6 @@
 /* ==========================================================
    match(a)makers - PODZAKŁADKI W ZAKŁADCE GRA
-   Przełącznik obok tytułu gry, np. Solo | Duel. Nową grę lub tryb
+   Przełącznik obok tytułu gry, Flap | Duel. Nową grę lub tryb
    dopisujesz jedną linijką w TABS (href = plik strony, text = klucz z i18n.js).
    Przełącznik pokazuje się dopiero, gdy włączone są co najmniej 2 zakładki.
    Duel liczy się jako włączony, gdy w js/config.js jest duel.databaseURL
@@ -15,8 +15,7 @@
 
   var TABS = [
     { href: "gra.html", text: "tabs.flap" },
-    { href: "duel.html", text: "tabs.duel", on: demo || !!(D.apiKey && D.databaseURL) },
-    { href: "ninja.html", text: "tabs.ninja" }
+    { href: "duel.html", text: "tabs.duel", on: demo || !!(D.apiKey && D.databaseURL) }
   ];
 
   var nav = document.getElementById("game-tabs");

@@ -42,10 +42,10 @@
    Test bez arkusza: gra.html?demo=1 (ranking kulis zostaje w przeglądarce).
 
    USUWANIE NICKU Z RANKINGU (od v8, 30.11.2026)
-   W okienku nicku (Flap albo Ninja) wpisz drugie hasło, a zaraz po nim nick
+   W okienku nicku we Flapie wpisz drugie hasło, a zaraz po nim nick
    do usunięcia, np. „hasło-Bartek”. Strona nic nie zapisuje jako nick ani
-   wynik, tylko prosi arkusz o ukrycie tego nicku w obu rankingach (Flap
-   i Ninja). Arkusz dopisuje wtedy wiersz z nickiem i x w kolumnie E, więc
+   wynik, tylko prosi arkusz o ukrycie tego nicku w rankingach (w arkuszu
+   także w starej zakładce Ninja). Arkusz dopisuje wtedy wiersz z nickiem i x w kolumnie E, więc
    nick znika i już nie wraca. Cofnięcie: usuń w arkuszu ten wiersz
    (w kolumnie F ma dopisek „usunięty hasłem z gry”).
    Hasło działa tak samo jak hasło kulis: strona zna tylko skrót (RM_HASH),

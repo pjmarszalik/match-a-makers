@@ -28,8 +28,8 @@ window.MM_FAQ = [
     a: { en: "No. Everyone is welcome.", pl: "Nie. Zapraszamy wszystkich." }
   },
   {
-    q: { en: "What do the cup colours mean?", pl: "Co znaczą kolory kubków?" },
-    a: { en: "Each colour is a conversation topic. It's a bit like coloured wristbands at a club, but for talking, not dating. For now the cups are placeholders named after constants. We'll announce the topics soon.", pl: "Każdy kolor to inny temat. Trochę jak kolorowe opaski na imprezach, tylko że tu chodzi o rozmowę, a nie o randki. Na razie nazwaliśmy kubki roboczo od stałych. Tematy ogłosimy wkrótce." }
+    q: { en: "Why are there two cups?", pl: "Po co są dwa kubki?" },
+    a: { en: "One says “I'm playing”, the other “not playing”. With the first one you join a game of Wavelength with other people. With the second one you can challenge someone to a Matcha Flap duel or try to beat the leaderboard record.", pl: "Na jednym jest „gram w grę”, na drugim „nie gram w grę”. Z pierwszym dołączasz do Wavelength z innymi osobami. Z drugim możesz wyzwać kogoś na duel w Matcha Flap albo spróbować pobić rekord w rankingu." }
   },
   {
     q: { en: "Who is behind this?", pl: "Kto to organizuje?" },

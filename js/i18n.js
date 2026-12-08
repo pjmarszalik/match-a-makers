@@ -7,16 +7,14 @@
 window.MM_TEXT = {
   en: {
     "nav.home": "Home",
-    "nav.cups": "Cups",
-    "nav.quiz": "Quiz",
     "nav.matcha": "Matcha",
     "nav.game": "Game",
+    "nav.wave": "Wavelength",
+    "nav.quiz": "Quiz",
     "nav.faq": "FAQ",
     "menu": "Menu",
 
     "footer.project": "A student project for the course Intellectual Property and Entrepreneurship with Team Project, Faculty of Physics, University of Warsaw.",
-    "footer.follow": "Instagram",
-    "footer.soon": "Instagram coming soon",
     "footer.write": "Write to us",
 
     "units.d": "days",
@@ -25,7 +23,7 @@ window.MM_TEXT = {
     "units.s": "sec",
 
     "home.slogan": "A green break from your gray day",
-    "home.sub": "Matcha and conversations with new people at the Student Club. The colour of your cup is your topic. Talk to someone with the same colour, or someone with a different one for a change.",
+    "home.sub": "Matcha and new people at the Student Club. Take the “I'm playing” cup and play Wavelength with others, or the “not playing” cup and challenge someone to a Matcha Flap duel.",
     "home.day1": "Day 1 starts in",
     "home.day2": "Day 2 starts in",
     "home.live1": "Day 1 is happening now",
@@ -40,48 +38,40 @@ window.MM_TEXT = {
     "home.step1t": "Get a matcha",
     "home.step1": "Come to the Student Club and get a cup of matcha at a student price.",
     "home.step2t": "Choose your cup",
-    "home.step2": "Pick the colour of the topic you feel like talking about. A bit like coloured wristbands at a club, but for conversation, not dating.",
-    "home.step3t": "Say hello",
-    "home.step3": "Find someone with the same colour and start talking. Or go for a different colour.",
-    "home.seeCups": "See the cups",
+    "home.step2": "There are two: “I'm playing” and “not playing”. Your cup shows everyone what you're up for.",
+    "home.step3t": "Play or chat",
+    "home.step3": "With “I'm playing”, join a round of Wavelength. With “not playing”, challenge someone to a Matcha Flap duel or go for the leaderboard record.",
     "home.exploreTitle": "While you wait",
-    "home.tile.cups": "What each colour means, with questions to start a conversation.",
+    "home.tile.wave": "How to play the game for the “I'm playing” cup.",
     "home.tile.quiz": "Eight questions to find out which constant you are.",
     "home.tile.matcha": "Numbers and facts about the drink.",
     "home.tile.game": "Keep a cup of matcha in the air. Each point changes its colour.",
     "home.tile.faq": "Price, place and other practical things.",
+    "home.linkWave": "Wavelength rules",
+    "home.linkDuel": "Matcha Flap duel",
     "home.aboutTitle": "About the project",
     "home.about": "match(a)makers is a team project by five physics students at the University of Warsaw, made for the course Intellectual Property and Entrepreneurship with Team Project. We're learning how to run a small business by actually running one.",
 
     "placeholder": "placeholder",
 
-    "cups.title": "Cup colours",
-    "cups.lead": "Each cup colour will stand for one conversation topic. We haven't chosen the topics yet, so for now the cups are placeholders named after constants.",
-    "cups.tbd": "Topic: to be announced",
-    "cups.topic": "Topic",
-
-    "topic.question": "A question to start with",
-    "topic.another": "Another question",
-    "topic.noQuestions": "Questions for this cup are coming soon.",
-    "topic.about": "What it is",
-    "topic.fact": "Did you know?",
-    "topic.source": "Source",
-    "topic.back": "All cups",
-    "topic.others": "Other cups",
-    "topic.notFound": "This cup doesn't exist. Pick one from the list.",
-    "topic.sample": "sample",
-
-
     "quiz.title": "Which constant are you?",
+
     "quiz.lead": "Eight quick questions. At the end you'll find out which constant you are.",
+
     "quiz.start": "Start",
+
     "quiz.q": "Question",
+
     "quiz.of": "of",
+
     "quiz.result": "You are",
+
     "quiz.again": "Try again",
-    "quiz.seeCup": "See this cup",
+
     "quiz.back": "Back",
+
     "quiz.match": "Your conversation match:",
+
     "quiz.talk": "In a conversation:",
 
     "matcha.title": "Matcha in numbers",
@@ -91,6 +81,7 @@ window.MM_TEXT = {
     "matcha.true": "True",
     "matcha.false": "False",
     "matcha.next": "Next",
+    "matcha.again": "Try again",
     "matcha.ok": "Correct.",
     "matcha.no": "Not quite.",
     "matcha.score": "Score",
@@ -98,8 +89,18 @@ window.MM_TEXT = {
     "matcha.caffLead": "A bowl of matcha has about as much caffeine as an espresso and less than a mug of filter coffee. The exact amount depends on the tea and how it's made.",
     "matcha.caffTitle": "Caffeine in one serving",
 
+    "wave.title": "Wavelength",
+    "wave.lead": "The game for the “I'm playing” cup. Here's the short version. We'll explain the rest when you're there.",
+    "wave.howTitle": "How to play",
+    "wave.personA": "Person A",
+    "wave.personB": "Person B",
+    "wave.step1": "Thinks of a number from 1 to 5, where 1 is the worst and 5 the best (e.g. 5), and keeps it to themselves.",
+    "wave.step2": "Thinks of a category (e.g. Polish monarchs) and says it out loud.",
+    "wave.step3": "Thinks of an answer from that category that fits their number (e.g. Casimir the Great) and says it out loud.",
+    "wave.step4": "Tries to guess which number Person A gave that answer.",
+
     "faq.title": "FAQ",
-    "faq.lead": "Questions people ask us. Missing something? Write to us.",
+    "faq.lead": "Questions people ask us. Missing something? Ask us when you're there.",
 
     "game.title": "Matcha Flap",
     "game.help": "Tap, click or press Space to fly. Every point changes the colour of the cup.",
@@ -119,7 +120,7 @@ window.MM_TEXT = {
     "game.showAll": "Show the whole leaderboard ({n})",
     "game.showLess": "Show less",
     "game.who": "Who's playing?",
-    "game.whoText": "Type a nickname and a 3-digit PIN. The PIN proves the nickname is yours in both games. Your best score goes on the leaderboard.",
+    "game.whoText": "Type a nickname and a 3-digit PIN. The PIN proves the nickname is yours. Your best score goes on the leaderboard.",
     "game.nick": "Nickname",
     "game.nickPh": "e.g. Kuba from physics",
     "game.play": "Play",
@@ -150,13 +151,6 @@ window.MM_TEXT = {
     "game.recordShort": "Record: {name}, {n}",
     "tabs.aria": "Games",
     "tabs.flap": "Flap",
-    "tabs.ninja": "Ninja",
-    "ninja.title": "Matcha Ninja",
-    "ninja.help": "Swipe across the screen (or drag with the mouse) to slice leaves, cups and whisks into matcha powder. Leaf +1, cup +2, whisk +3. Three or more in one swipe is a combo. Don't slice the sugar cubes, and don't let anything else fall. You have 3 lives.",
-    "ninja.start": "Slice the leaf to start",
-    "ninja.again": "Slice the leaf to play again",
-    "ninja.noSugar": "No sugar!",
-    "ninja.combo": "Combo ×{n}",
 
     "tabs.duel": "Duel",
     "duel.pageTitle": "Duel",
@@ -247,7 +241,6 @@ window.MM_TEXT = {
     "kulisy.recordShort": "Backstage record: {name}, {n}",
     "kulisy.noRecord": "No backstage record yet.",
     "kulisy.nickMissing": "Add your nickname right after the password.",
-    "kulisy.onlyFlap": "Backstage only works in Matcha Flap.",
     "remove.busy": "Removing…",
     "remove.done": "Removed {name} from the rankings. This nickname can't come back.",
     "remove.doneNotFound": "{name} wasn't in the rankings. It's now blocked anyway.",
@@ -265,7 +258,6 @@ window.MM_TEXT = {
     "tryb.gtWhere": "Guatemala",
     "tryb.gtTitle": "Time in Guatemala: {h} hours behind Poland",
     "tryb.ready": "Done. Now type your nickname.",
-    "tryb.onlyFlap": "This mode only works in Matcha Flap.",
     "kulisy.offline": "No internet right now. Try again in a moment.",
     "kulisy.noStorage": "This browser doesn't let the page save anything, so backstage can't open here.",
     "kulisy.keyBad": "The sheet didn't accept the backstage password. Check the Apps Script.",
@@ -291,16 +283,14 @@ window.MM_TEXT = {
 
   pl: {
     "nav.home": "Start",
-    "nav.cups": "Kubki",
-    "nav.quiz": "Quiz",
     "nav.matcha": "Matcha",
     "nav.game": "Gra",
+    "nav.wave": "Wavelength",
+    "nav.quiz": "Quiz",
     "nav.faq": "FAQ",
     "menu": "Menu",
 
     "footer.project": "Projekt studencki z przedmiotu Intellectual Property and Entrepreneurship with Team Project na Wydziale Fizyki Uniwersytetu Warszawskiego.",
-    "footer.follow": "Instagram",
-    "footer.soon": "Instagram wkrótce",
     "footer.write": "Napisz do nas",
 
     "units.d": "dni",
@@ -309,7 +299,7 @@ window.MM_TEXT = {
     "units.s": "sek.",
 
     "home.slogan": "A green break from your gray day",
-    "home.sub": "Matcha i rozmowy z nowymi osobami w Klubie Studenta. Kolor kubka pokazuje, o czym chcesz pogadać. Zagadaj do kogoś z tym samym kolorem albo specjalnie do kogoś z innym.",
+    "home.sub": "Matcha i nowe osoby w Klubie Studenta. Weź kubek „gram w grę” i zagraj z innymi w Wavelength albo kubek „nie gram w grę” i wyzwij kogoś na duel w Matcha Flap.",
     "home.day1": "Dzień 1 za",
     "home.day2": "Dzień 2 za",
     "home.live1": "Trwa dzień 1",
@@ -324,48 +314,40 @@ window.MM_TEXT = {
     "home.step1t": "Weź matchę",
     "home.step1": "Wpadnij do Klubu Studenta po kubek matchy w studenckiej cenie.",
     "home.step2t": "Wybierz kubek",
-    "home.step2": "Każdy kolor to inny temat. Wybierz ten, o którym masz ochotę pogadać. Trochę jak kolorowe opaski na imprezach, tylko że tu chodzi o rozmowę, a nie o randki.",
-    "home.step3t": "Zagadaj",
-    "home.step3": "Znajdź kogoś z tym samym kolorem i powiedz cześć. Albo podejdź do kogoś z innym kolorem.",
-    "home.seeCups": "Zobacz kubki",
+    "home.step2": "Są dwa: „gram w grę” i „nie gram w grę”. Po kubku od razu widać, na co masz ochotę.",
+    "home.step3t": "Zagraj albo pogadaj",
+    "home.step3": "Z kubkiem „gram w grę” dołącz do rundy Wavelength. Z kubkiem „nie gram w grę” wyzwij kogoś na duel w Matcha Flap albo pobij rekord w rankingu.",
     "home.exploreTitle": "Zanim przyjdziesz",
-    "home.tile.cups": "Co znaczą kolory i od jakich pytań zacząć rozmowę.",
+    "home.tile.wave": "Zasady gry dla kubka „gram w grę”.",
     "home.tile.quiz": "Osiem pytań i już wiesz, jaką jesteś stałą.",
     "home.tile.matcha": "Liczby i ciekawostki o matchy.",
     "home.tile.game": "Utrzymaj kubek matchy w powietrzu. Z każdym punktem zmienia kolor.",
     "home.tile.faq": "Cena, miejsce i inne praktyczne sprawy.",
+    "home.linkWave": "Zasady Wavelength",
+    "home.linkDuel": "Duel w Matcha Flap",
     "home.aboutTitle": "O projekcie",
     "home.about": "Jest nas pięcioro i studiujemy fizykę na Uniwersytecie Warszawskim. match(a)makers to nasz projekt zespołowy na przedmiot Intellectual Property and Entrepreneurship with Team Project. Uczymy się prowadzić mały biznes, prowadząc własny.",
 
     "placeholder": "wersja robocza",
 
-    "cups.title": "Kolory kubków",
-    "cups.lead": "Każdy kolor kubka będzie miał swój temat rozmowy. Tematów jeszcze nie wybraliśmy, więc na razie nazwaliśmy kubki roboczo od stałych.",
-    "cups.tbd": "Temat: wkrótce",
-    "cups.topic": "Temat",
-
-    "topic.question": "Pytanie na początek",
-    "topic.another": "Inne pytanie",
-    "topic.noQuestions": "Pytania do tego kubka dodamy niedługo.",
-    "topic.about": "Co to jest",
-    "topic.fact": "Ciekawostka",
-    "topic.source": "Źródło",
-    "topic.back": "Wszystkie kubki",
-    "topic.others": "Inne kubki",
-    "topic.notFound": "Nie ma takiego kubka. Wybierz któryś z listy.",
-    "topic.sample": "przykład",
-
-
     "quiz.title": "Jaką jesteś stałą?",
+
     "quiz.lead": "Osiem szybkich pytań. Na końcu dowiesz się, jaką jesteś stałą.",
+
     "quiz.start": "Start",
+
     "quiz.q": "Pytanie",
+
     "quiz.of": "z",
+
     "quiz.result": "Jesteś",
+
     "quiz.again": "Jeszcze raz",
-    "quiz.seeCup": "Zobacz ten kubek",
+
     "quiz.back": "Wstecz",
+
     "quiz.match": "Twoja para do rozmowy:",
+
     "quiz.talk": "W rozmowie:",
 
     "matcha.title": "Matcha w liczbach",
@@ -375,6 +357,7 @@ window.MM_TEXT = {
     "matcha.true": "Prawda",
     "matcha.false": "Fałsz",
     "matcha.next": "Dalej",
+    "matcha.again": "Jeszcze raz",
     "matcha.ok": "Dobrze.",
     "matcha.no": "Nie tym razem.",
     "matcha.score": "Wynik",
@@ -382,8 +365,18 @@ window.MM_TEXT = {
     "matcha.caffLead": "W czarce matchy jest mniej więcej tyle kofeiny co w espresso i mniej niż w kubku kawy przelewowej. Ile dokładnie, to zależy od herbaty i od tego, jak się ją przygotuje.",
     "matcha.caffTitle": "Kofeina w jednej porcji",
 
+    "wave.title": "Wavelength",
+    "wave.lead": "Gra dla kubka „gram w grę”. Tu masz skrót zasad, resztę wytłumaczymy na miejscu.",
+    "wave.howTitle": "Jak grać",
+    "wave.personA": "Osoba A",
+    "wave.personB": "Osoba B",
+    "wave.step1": "Wymyśla numer od 1 do 5, gdzie 1 to najgorszy, a 5 najlepszy (np. 5), i zachowuje go dla siebie.",
+    "wave.step2": "Wymyśla kategorię (np. władcy Polski) i mówi ją na głos.",
+    "wave.step3": "Wymyśla odpowiedź z tej kategorii, która pasuje do jej numeru (np. Kazimierz Wielki), i mówi ją na głos.",
+    "wave.step4": "Próbuje zgadnąć, jaki numer osoba A przypisała tej odpowiedzi.",
+
     "faq.title": "FAQ",
-    "faq.lead": "Pytania, które często słyszymy. Czegoś brakuje? Napisz do nas.",
+    "faq.lead": "Pytania, które często słyszymy. Czegoś brakuje? Zapytaj nas na miejscu.",
 
     "game.title": "Matcha Flap",
     "game.help": "Stuknij, kliknij albo naciśnij spację, żeby podlecieć. Z każdym punktem kubek zmienia kolor.",
@@ -403,7 +396,7 @@ window.MM_TEXT = {
     "game.showAll": "Pokaż cały ranking ({n})",
     "game.showLess": "Zwiń ranking",
     "game.who": "Kto gra?",
-    "game.whoText": "Wpisz nick i 3-cyfrowy PIN. PIN potwierdza, że nick jest twój, i działa w obu grach. Najlepszy wynik trafi do rankingu.",
+    "game.whoText": "Wpisz nick i 3-cyfrowy PIN. PIN potwierdza, że nick jest twój. Najlepszy wynik trafi do rankingu.",
     "game.nick": "Nick",
     "game.nickPh": "np. Kuba z fizyki",
     "game.play": "Graj",
@@ -434,13 +427,6 @@ window.MM_TEXT = {
     "game.recordShort": "Rekord: {name}, {n}",
     "tabs.aria": "Gry",
     "tabs.flap": "Flap",
-    "tabs.ninja": "Ninja",
-    "ninja.title": "Matcha Ninja",
-    "ninja.help": "Przeciągnij palcem albo myszą po ekranie, żeby pociąć liście, kubki i miotełki na proszek matchy. Liść +1, kubek +2, miotełka +3. Trzy lub więcej jednym cięciem to combo. Nie tnij kostek cukru i pilnuj, żeby nic innego nie spadło. Masz 3 życia.",
-    "ninja.start": "Przetnij liść, żeby zacząć",
-    "ninja.again": "Przetnij liść, żeby zagrać jeszcze raz",
-    "ninja.noSugar": "Bez cukru!",
-    "ninja.combo": "Combo ×{n}",
 
     "tabs.duel": "Duel",
     "duel.pageTitle": "Duel",
@@ -531,7 +517,6 @@ window.MM_TEXT = {
     "kulisy.recordShort": "Rekord kulis: {name}, {n}",
     "kulisy.noRecord": "W kulisach nie ma jeszcze rekordu.",
     "kulisy.nickMissing": "Dopisz nick zaraz po haśle.",
-    "kulisy.onlyFlap": "Kulisy działają tylko w Matcha Flap.",
     "remove.busy": "Usuwam…",
     "remove.done": "Usunięto nick {name} z rankingów. Już do nich nie wróci.",
     "remove.doneNotFound": "Nicku {name} nie było w rankingach, ale i tak jest już zablokowany.",
@@ -549,7 +534,6 @@ window.MM_TEXT = {
     "tryb.gtWhere": "Gwatemala",
     "tryb.gtTitle": "Godzina w Gwatemali: {h} godzin wcześniej niż w Polsce",
     "tryb.ready": "Gotowe. Teraz wpisz swój nick.",
-    "tryb.onlyFlap": "Ten tryb działa tylko w Matcha Flap.",
     "kulisy.offline": "Nie ma teraz internetu. Spróbuj za chwilę.",
     "kulisy.noStorage": "Ta przeglądarka nie pozwala stronie nic zapisać, więc kulis tu nie otworzysz.",
     "kulisy.keyBad": "Arkusz nie przyjął hasła do kulis. Sprawdź skrypt w arkuszu.",

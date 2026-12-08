@@ -202,12 +202,8 @@
       );
     },
 
-    cups: function () { return window.MM_CUPS || []; },
-    /* kolory kubka w grach (Flap, Ninja, duel): te same co od v6, niezależne od kolorów kubków na stronie */
-    gameColors: function () { return ["#e8a13a", "#3f8fd6", "#e2654a", "#8b62c2"]; },
-    cupByKey: function (key) {
-      return MM.cups().filter(function (c) { return c.key === key; })[0];
-    }
+    /* kolory kubka w grze (Flap i duel): te same co od v6 */
+    gameColors: function () { return ["#e8a13a", "#3f8fd6", "#e2654a", "#8b62c2"]; }
   };
 
   window.MM = MM;
@@ -221,7 +217,7 @@
 
   var NAV = [
     ["index.html", "nav.home", "home"],
-    ["kubki.html", "nav.cups", "cups"],
+    ["wavelength.html", "nav.wave", "wave"],
     ["quiz.html", "nav.quiz", "quiz"],
     ["matcha.html", "nav.matcha", "matcha"],
     ["gra.html", "nav.game", "game"],
@@ -267,14 +263,11 @@
     if (!el) return;
     el.className = "site-footer";
     function draw() {
-      var insta = C.instagram
-        ? '<a href="' + C.instagram + '" target="_blank" rel="noopener">' + MM.t("footer.follow") + (C.instagramHandle ? " " + MM.esc(C.instagramHandle) : "") + "</a>"
-        : "<span>" + MM.t("footer.soon") + "</span>";
       var mail = C.email ? '<a href="mailto:' + C.email + '">' + MM.t("footer.write") + "</a>" : "";
       el.innerHTML =
         '<div class="wrap footer-row">' +
         "<div><strong>match(a)makers</strong><br>" + MM.esc(MM.pick(C.place)) + "<br>" + MM.esc(C.address) + "</div>" +
-        '<div style="display:flex;flex-direction:column;gap:4px">' + insta + mail + "</div>" +
+        (mail ? '<div style="display:flex;flex-direction:column;gap:4px">' + mail + "</div>" : "") +
         '<div style="max-width:320px">' + MM.t("footer.project") + "</div>" +
         "</div>";
     }

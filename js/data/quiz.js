@@ -1,6 +1,6 @@
 /* ==========================================================
    QUIZ "Jaką jesteś stałą?"
-   Każda odpowiedź daje punkty stałym (pts, klucze z cups.js: "pi", "e",
+   Każda odpowiedź daje punkty stałym (pts, klucze z js/data/stale.js: "pi", "e",
    "h", "k"): 2 punkty swojej stałej, a czasem 1 punkt pokrewnej.
    Wygrywa stała z największą sumą. Przy remisie liczy się najpóźniejsza
    odpowiedź (najpierw jej stała za 2 punkty, potem ta za 1).
@@ -77,12 +77,12 @@ window.MM_QUIZ = [
     ]
   },
   {
-    q: { en: "You get a matcha at the Student Club. The cup's colour is your topic. What next?", pl: "Dostajesz matchę w Klubie Studenta. Kolor kubka podpowiada, o czym pogadać. Co dalej?" },
+    q: { en: "You get a matcha at the Student Club. There are two cups: “I'm playing” and “not playing”. What next?", pl: "Dostajesz matchę w Klubie Studenta. Są dwa kubki: „gram w grę” i „nie gram w grę”. Co dalej?" },
     a: [
-      { en: "Find someone with my colour and talk long after the cup's empty", pl: "Szukam kogoś z tym samym kolorem. Kubek pusty, a my dalej gadamy", pts: { pi: 2 } },
-      { en: "Come back tomorrow. The second chat is always better", pl: "Wracam jutro, bo druga rozmowa zawsze jest lepsza", pts: { e: 2 } },
-      { en: "Read exactly what the colour means before saying a word", pl: "Najpierw czytam, co dokładnie znaczy kolor. Potem się odzywam", pts: { h: 2 } },
-      { en: "Head straight for someone with a different colour, on purpose", pl: "Celowo idę do kogoś z innym kolorem", pts: { k: 2, pi: 1 } }
+      { en: "“I'm playing”, and by round three we're just chatting anyway", pl: "Biorę „gram w grę”, a po trzeciej rundzie i tak już tylko gadamy", pts: { pi: 2 } },
+      { en: "“Not playing” today, but I'm back tomorrow for the other one", pl: "Dziś „nie gram w grę”, ale jutro wracam po ten drugi", pts: { e: 2 } },
+      { en: "First I read the rules properly, then I pick", pl: "Najpierw dokładnie czytam zasady, potem wybieram", pts: { h: 2 } },
+      { en: "“Not playing”, and I challenge a stranger to a Flap duel straight away", pl: "Biorę „nie gram w grę” i od razu wyzywam kogoś obcego na duel we Flapie", pts: { k: 2, pi: 1 } }
     ]
   }
 ];

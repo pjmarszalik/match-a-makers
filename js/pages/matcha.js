@@ -65,7 +65,7 @@ document.addEventListener("DOMContentLoaded", function () {
       qEl.textContent = MM.t("matcha.score") + ": " + score + " / " + order.length;
       msg.innerHTML = "";
       msg.className = "tf-msg";
-      btns.innerHTML = '<button class="btn green" type="button" id="tf-restart">' + MM.t("quiz.again") + "</button>";
+      btns.innerHTML = '<button class="btn green" type="button" id="tf-restart">' + MM.t("matcha.again") + "</button>";
       el("tf-restart").addEventListener("click", function () {
         pos = 0; score = 0; answered = false;
         order.sort(function () { return Math.random() - 0.5; });
