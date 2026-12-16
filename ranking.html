@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leaderboard · match(a)makers</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#15210f">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/ranking.css">
+</head>
+<body class="screen" data-title="screen.pageTitle">
+<!-- Ekran rankingu na żywo (od v11.2, js/pages/ranking-page.js). Nie ma do niego linku:
+     otwiera się po wpisaniu tajnego nicku + PIN-u w okienku nicku we Flapie (js/salamat.js). -->
+<div class="sc">
+  <header class="sc-top">
+    <div class="sc-brand">
+      <span class="sc-logo" id="sc-logo"></span>
+      <div>
+        <p class="sc-name">match<span>(a)</span>makers</p>
+        <h1 class="sc-title" data-i18n="screen.title"></h1>
+      </div>
+    </div>
+    <div class="sc-live">
+      <span class="sc-dot" id="sc-dot"></span>
+      <span class="sc-live-txt"><strong id="sc-state" data-i18n="screen.live"></strong> <span id="sc-ago"></span></span>
+    </div>
+    <div class="sc-tools">
+      <span class="sc-clock" id="sc-clock"></span>
+      <button class="sc-btn" type="button" id="sc-lang">PL</button>
+      <button class="sc-btn" type="button" id="sc-full" data-i18n-aria="screen.fullAria">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+        <span data-i18n="screen.full"></span>
+      </button>
+      <a class="sc-btn ghost" href="gra.html" id="sc-back" data-i18n="screen.back"></a>
+    </div>
+  </header>
+
+  <div class="sc-banner hidden" id="sc-banner" aria-live="polite"></div>
+
+  <main class="sc-main">
+    <section class="sc-stage" aria-labelledby="sc-top5">
+      <h2 class="sr-only" id="sc-top5" data-i18n="screen.top"></h2>
+      <ol class="sc-podium" id="sc-podium"></ol>
+      <ol class="sc-near" id="sc-near" start="4"></ol>
+    </section>
+    <section class="sc-side" aria-labelledby="sc-rest">
+      <h2 class="sc-side-head" id="sc-rest"><span data-i18n="screen.rest"></span> <span class="sc-total" id="sc-total"></span></h2>
+      <ol class="sc-list" id="sc-list" start="6"></ol>
+    </section>
+  </main>
+
+  <footer class="sc-foot">
+    <div class="sc-qr" id="sc-qr" aria-hidden="true"></div>
+    <div class="sc-cta">
+      <p class="sc-cta-big" data-i18n="screen.cta"></p>
+      <p class="sc-cta-url">matchamakers.online/gra</p>
+    </div>
+    <p class="sc-last" id="sc-last"></p>
+  </footer>
+</div>
+<script src="js/config.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/common.js"></script>
+<script src="js/leaderboard.js"></script>
+<script src="js/vendor/qrcode.js"></script>
+<script src="js/pages/ranking-page.js"></script>
+</body>
+</html>

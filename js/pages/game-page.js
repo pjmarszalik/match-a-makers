@@ -512,6 +512,18 @@ document.addEventListener("DOMContentLoaded", function () {
       switchMode(function () { if (TR) TR.set(null); return KU.enter(kp.nick, kp.key); });
       return;
     }
+    // ukryty tryb Salamat (js/salamat.js): tajny nick + tajny PIN odsłania zakładkę i przenosi do niej, bez rankingu
+    var SA = window.MM_SALAMAT;
+    if (SA && SA.check(input.value, pinIn.value)) {
+      SA.set(true);
+      location.href = "salamat.html" + (B && B.demo ? "?demo=1" : "");
+      return;
+    }
+    // ekran rankingu na żywo (ranking.html, od v11.2): inny tajny nick + PIN, też bez rankingu
+    if (SA && SA.screen && SA.screen(input.value, pinIn.value)) {
+      location.href = "ranking.html" + (B && B.demo ? "?demo=1" : "");
+      return;
+    }
     var rm = KU && KU.parseRemove ? KU.parseRemove(input.value) : null;
     if (rm) { removeNick(rm); return; }
     // hasło trybu (js/tryby.js): wygląd CEO, Hanny albo Gwatemali

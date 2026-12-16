@@ -101,6 +101,10 @@
     var onStart = opts.onStart || function () {};
     var onGameOver = opts.onGameOver || function () {};
     var canRestart = opts.canRestart || function () { return true; };
+    // ukryty tryb Salamat (salamat.html, od v11): uderzenie nie kończy gry, tylko robi pauzę.
+    // Zwykła gra i duel nie podają onHit, więc dla nich nic się nie zmienia.
+    var onHit = opts.onHit || null;
+    var hits = 0;
     // wygląd kubka (0 = podstawowy). Tylko wygląd: hitbox, rozmiar i prędkość się nie zmieniają.
     var skinTier = opts.skin || function () { return 0; };
     // kulisy: {theme, shape, color} (kolor "auto" albo brak = zmienia się co punkt)
@@ -182,6 +186,12 @@
         }
         return;
       }
+      if (state === "hold") { // Salamat: po pauzie lecimy dalej z tym samym wynikiem
+        state = "play";
+        player.vy = T.flap;
+        player.sloshV += 6;
+        return;
+      }
       if (state === "dead" && time - deadTime > 0.6 && canRestart()) {
         reset();
       }
@@ -196,6 +206,15 @@
 
     function die() {
       if (state !== "play") return;
+      if (onHit) { // Salamat: zamiast końca gry pauza (strona pokazuje i czyta tekst, potem woła resume)
+        state = "pause";
+        flash = 1;
+        hits++;
+        if (score > best) { best = score; storeBest(best); }
+        var sc = score, hn = hits;
+        setTimeout(function () { onHit(sc, hn); }, 0);
+        return;
+      }
       state = "dead";
       deadTime = time;
       flash = 1;
@@ -207,6 +226,7 @@
 
     function update(dt) {
       time += dt;
+      if (state === "pause") { if (flash > 0) flash = Math.max(0, flash - dt * 3); return; } // Salamat: wszystko stoi
       readyBob += dt;
       if (colorT < 1) colorT = Math.min(1, colorT + dt * 4);
       if (flash > 0) flash = Math.max(0, flash - dt * 3);
@@ -228,7 +248,7 @@
       // sprężyna "chlupania" płynu w kubku
       var prevAngle = player.angle;
 
-      if (state === "ready") {
+      if (state === "ready" || state === "hold") {
         player.y = H * 0.42 + Math.sin(readyBob * 3) * 8;
         player.angle = Math.sin(readyBob * 3) * 0.06;
       } else {
@@ -1184,6 +1204,16 @@
           ctx.fillText(text("game.best") + ": " + best, W / 2, H * 0.42 + 98);
         }
       }
+      if (state === "hold") { // Salamat: wynik zostaje, stuknięcie leci dalej
+        outlinedText(String(score), W / 2, 62, 52);
+        var pulse2 = 0.6 + 0.4 * Math.sin(time * 4);
+        ctx.globalAlpha = pulse2;
+        ctx.font = "600 18px Inter, system-ui, sans-serif";
+        ctx.fillStyle = th.ink;
+        ctx.fillText(text("salamat.go"), W / 2, H * 0.42 + 70);
+        ctx.globalAlpha = 1;
+      }
+      if (state === "pause") outlinedText(String(score), W / 2, 62, 52);
       if (state === "dead") {
         var pw = Math.min(280, W - 40), ph = 190;
         var px = (W - pw) / 2, py = H * 0.18;
@@ -1283,6 +1313,16 @@
     return {
       setColors: function (c) { if (c && c.length) palette = c; },
       flap: flapAction,
+      // Salamat: po pauzie usuń bambus, w który kubek uderzył, i czekaj na stuknięcie
+      resume: function () {
+        if (state !== "pause") return;
+        pipes = pipes.filter(function (p) { return p.x > player.x + 120; });
+        player.y = H * 0.42; player.vy = 0; player.angle = 0;
+        readyBob = 0;
+        state = "hold";
+      },
+      // Salamat: nowa runda od zera (przycisk „Od nowa”)
+      restart: function () { reset(); hits = 0; },
       _debug: function () {
         var next = pipes.filter(function (p) { return p.x + T.pipeW > player.x - 20; })[0];
         return { state: state, score: score, y: player.y, vy: player.vy, pipes: pipes.length, gapY: next ? next.gapY : null };

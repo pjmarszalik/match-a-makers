@@ -15,8 +15,13 @@
 
   var TABS = [
     { href: "gra.html", text: "tabs.flap" },
-    { href: "duel.html", text: "tabs.duel", on: demo || !!(D.apiKey && D.databaseURL) }
+    { href: "duel.html", text: "tabs.duel", on: demo || !!(D.apiKey && D.databaseURL) },
+    // ukryty tryb (js/salamat.js): widać go tylko na urządzeniu, na którym wpisano hasło
+    { href: "salamat.html", text: "tabs.salamat", on: salamatOn() }
   ];
+  function salamatOn() {
+    try { return localStorage.getItem("mm-salamat") === "1"; } catch (e) { return false; }
+  }
 
   var nav = document.getElementById("game-tabs");
   if (!nav) return;
