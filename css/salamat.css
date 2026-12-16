@@ -1,0 +1,21 @@
+/* ---------- Ukryty tryb Salamat (salamat.html, js/salamat.js, od v11) ----------
+   Karta z salawatem na środku gry, gdy kubek uderzy. Zwykła gra tych klas nie ma. */
+.salamat-wrap .game-frame { max-height: calc(100vh - 262px); max-height: calc(100svh - 262px); }
+.salamat-bar .tryb-tag-text > span { display: inline; }
+.salamat-card {
+  position: absolute; inset: 0; display: grid; place-items: center; padding: 18px;
+  background: rgba(30, 22, 48, 0.55); backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px);
+}
+.salamat-card.hidden { display: none; }
+.salamat-inner {
+  width: 100%; max-width: 330px; padding: 20px 18px 18px; text-align: center;
+  background: var(--paper); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow);
+}
+.salamat-head { margin: 0 0 10px; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-soft); }
+.salamat-ar { margin: 0 0 10px; font-size: 1.55rem; line-height: 1.7; color: var(--ink); font-family: "Geeza Pro", "Noto Naskh Arabic", "Amiri", "Segoe UI", Tahoma, serif; }
+.salamat-tr { margin: 0 0 6px; font-style: italic; color: var(--ink); line-height: 1.4; }
+.salamat-pl { margin: 0 0 14px; font-size: 0.92rem; color: var(--ink-soft); line-height: 1.4; }
+.salamat-bar-time { height: 5px; margin: 0 0 14px; border-radius: 3px; background: var(--cream-2); overflow: hidden; }
+.salamat-bar-time span { display: block; height: 100%; width: 0; background: var(--matcha); }
+.salamat-inner .btn { min-width: 150px; justify-content: center; }
+.salamat-inner .btn:disabled { opacity: 0.6; cursor: default; }

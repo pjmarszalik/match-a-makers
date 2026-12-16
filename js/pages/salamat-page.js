@@ -18,7 +18,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
   var AR = "اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ";
   var TR = "Allahumma salli ala Muhammad, wa ala ali Muhammad.";
-  var MIN_MS = 3500, MAX_MS = 12000; // pauza trwa co najmniej tyle, najwyżej tyle (gdy głos nie odpowie)
+  // pauza: co najmniej MIN_MS; gra rusza sama, gdy głos skończy czytać, a najpóźniej po MAX_MS
+  // (Safari i Chrome czasem nie mówią, że głos skończył, więc nie można na to czekać w nieskończoność)
+  var MIN_MS = 2500, MAX_MS = 7000;
+  var current = null; // czytane zdanie trzymane w zmiennej, bo inaczej przeglądarka potrafi je zgubić (i nie zgłosić końca)
 
   var total = +MM.load("mm-salamat-count", "0") || 0;
   function showCount() {
@@ -64,6 +67,7 @@ document.addEventListener("DOMContentLoaded", function () {
       function end() { if (!fired) { fired = true; done(); } }
       u.onend = end;
       u.onerror = end;
+      current = u;
       synth.speak(u);
     } catch (e) { done(); }
   }
@@ -73,8 +77,9 @@ document.addEventListener("DOMContentLoaded", function () {
   function tick() {
     if (!open) return;
     var t = Date.now() - startedAt;
-    prog.style.width = Math.min(100, (t / MIN_MS) * 100) + "%";
-    if (!ready && t >= MIN_MS && spoken) setReady();
+    prog.style.width = Math.min(100, (t / (spoken ? Math.max(MIN_MS, t) : MAX_MS)) * 100) + "%";
+    if (!ready && t >= MIN_MS) setReady();
+    if (ready && (spoken || t >= MAX_MS)) { closeCard(); return; } // gra rusza sama
     raf = requestAnimationFrame(tick);
   }
   function setReady() {
@@ -95,7 +100,7 @@ document.addEventListener("DOMContentLoaded", function () {
     card.classList.remove("hidden");
     speak(function () { spoken = true; });
     clearTimeout(timer);
-    timer = setTimeout(function () { spoken = true; setReady(); }, MAX_MS);
+    timer = setTimeout(function () { spoken = true; setReady(); closeCard(); }, MAX_MS);
     cancelAnimationFrame(raf);
     raf = requestAnimationFrame(tick);
   }
@@ -109,6 +114,7 @@ document.addEventListener("DOMContentLoaded", function () {
     game.resume();
   }
   goBtn.addEventListener("click", closeCard);
+  card.addEventListener("pointerdown", function (e) { if (ready) { e.preventDefault(); closeCard(); } }); // stuknięcie w kartę też leci dalej
   window.addEventListener("keydown", function (e) {
     if (!open || e.repeat) return;
     if (e.code === "Space" || e.key === " " || e.key === "Enter" || e.code === "ArrowUp") { e.preventDefault(); closeCard(); }
